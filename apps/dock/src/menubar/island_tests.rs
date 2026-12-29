@@ -661,6 +661,26 @@ fn native_volume_slider_hangs_under_the_speaker_while_there_is_an_output() -> Re
     };
     look.track = None;
     look.status.volume = Some(volume);
+    let mut center = look.clone();
+    center.panel = Some(Island::Center);
+    center.material = crate::appearance::Material::LiquidGlass;
+    bar.apply_look(&gfx, center)?;
+    assert_eq!(bar.panel, Some(Island::Center));
+    assert!(
+        bar.island_hits
+            .iter()
+            .any(|hit| matches!(hit.action, IslandAction::QuickFlyout))
+    );
+    assert!(
+        bar.island_hits
+            .iter()
+            .any(|hit| matches!(hit.action,IslandAction::Volume(track) if track.horizontal))
+    );
+    assert!(
+        bar.island_hits
+            .iter()
+            .any(|hit| matches!(hit.action, IslandAction::Settings("ms-settings:bluetooth")))
+    );
     look.panel = Some(Island::Volume);
     bar.apply_look(&gfx, look.clone())?;
     assert_eq!(bar.panel, Some(Island::Volume));

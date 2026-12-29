@@ -1,8 +1,8 @@
 //! Control Center tiles share the bar's hit testing and audio session.
 use super::{
-    IslandAction, Look, MediaControl, MenuBar, Span,
+    IslandAction, Look, MediaControl, MenuBar, Span, glyph,
     island::{IslandGeometry, popup_surface, track_title},
-    paint::add_visual,
+    paint::{add_rounded_box, add_visual, rgba},
 };
 use crate::gfx::{Gfx, TransportGlyph};
 use anyhow::Result;
@@ -34,11 +34,12 @@ impl MenuBar {
             let content = popup_surface(gfx, look.popup_theme(), layers, g, px(h), px(26.0))?;
             Ok((g, content))
         };
-        let label = |layers: &VisualCollection,
-                     text: &str,
-                     width: f32,
-                     center: f32,
-                     bold: bool|
+        let text_at = |left: f32,
+                       layers: &VisualCollection,
+                       text: &str,
+                       width: f32,
+                       center: f32,
+                       bold: bool|
          -> Result<()> {
             let b = gfx.text_brush_fitted(
                 text,
@@ -46,19 +47,22 @@ impl MenuBar {
                 if bold { 13.0 } else { 11.0 },
                 bold,
                 ink,
-                px(width - 32.0),
+                px(width - left - 10.),
             )?;
             add_visual(
                 &gfx.compositor,
                 layers,
                 &b.brush.cast()?,
-                px(16.0),
+                px(left),
                 (px(center) - b.height / 2.0).round(),
                 b.width,
                 b.height,
             )?
             .SetOpacity(if bold { 1.0 } else { 0.78 })?;
             Ok(())
+        };
+        let label = |layers: &VisualCollection, text: &str, width, center, bold| {
+            text_at(16., layers, text, width, center, bold)
         };
         let network = match look.status.network {
             Network::Wifi {
@@ -69,34 +73,107 @@ impl MenuBar {
             Network::Offline => "Offline",
             Network::Airplane => "Airplane mode",
         };
-        for (x, y, name, description, target) in [
+        let net_icon = match look.status.network {
+            Network::Wifi { .. } => '\u{E701}',
+            Network::Ethernet => glyph::ETHERNET,
+            Network::Offline => glyph::OFFLINE,
+            Network::Airplane => glyph::AIRPLANE,
+        };
+        for (x, y, name, description, icon, target) in [
             (
                 0.,
                 0.,
                 network,
-                "Network settings",
+                "Network",
+                net_icon,
                 "ms-settings:network-status",
             ),
-            (0., 72., "Bluetooth", "Devices", "ms-settings:bluetooth"),
-            (0., 144., "Display", "Brightness", "ms-settings:display"),
+            (
+                0.,
+                72.,
+                "Bluetooth",
+                "Devices",
+                glyph::BLUETOOTH,
+                "ms-settings:bluetooth",
+            ),
+            (
+                0.,
+                144.,
+                "Display",
+                "Brightness",
+                '\u{E706}',
+                "ms-settings:display",
+            ),
             (
                 151.,
                 144.,
                 "Focus",
                 "Notifications",
+                '\u{E708}',
                 "ms-settings:notifications",
             ),
         ] {
             let (g, content) = card(x, y, 141., 62.)?;
-            label(&content, name, 141., 22., true)?;
-            label(&content, description, 141., 40., false)?;
+            let active = matches!(icon, glyph::ETHERNET | '\u{E701}')
+                && !matches!(
+                    look.status.network,
+                    Network::Wifi {
+                        has_internet: false,
+                        ..
+                    }
+                );
+            let color = if active {
+                rgba(26, 128, 248, 248)
+            } else {
+                g.control_fill()
+            };
+            add_rounded_box(
+                &gfx.compositor,
+                &content,
+                px(10.),
+                px(14.),
+                px(34.),
+                px(34.),
+                px(17.),
+                color,
+                Some(g.border()),
+            )?;
+            let mark = gfx.glyph_brush(
+                &[(icon, 1.)],
+                base.scale,
+                if active { crate::gfx::Ink::Light } else { ink },
+            )?;
+            add_visual(
+                &gfx.compositor,
+                &content,
+                &mark.brush.cast()?,
+                (px(27.) - mark.width / 2.).round(),
+                (px(31.) - mark.height / 2.).round(),
+                mark.width,
+                mark.height,
+            )?;
+            text_at(51., &content, name, 141., 22., true)?;
+            text_at(51., &content, description, 141., 40., false)?;
             self.island_hits
                 .push(g.hit(0., 0., g.width, px(62.), IslandAction::Settings(target)));
         }
         let (g, content) = card(151., 0., 141., 134.)?;
         if let Some(track) = &look.track {
-            label(&content, track_title(track), 141., 39., true)?;
-            label(&content, &track.artist, 141., 59., false)?;
+            if let Some((_, cover)) = &self.cover {
+                add_visual(
+                    &gfx.compositor,
+                    &content,
+                    &cover.cast()?,
+                    px(16.),
+                    px(9.),
+                    px(32.),
+                    px(32.),
+                )?;
+            }
+            label(&content, track_title(track), 141., 53., true)?;
+            if !track.artist.trim().is_empty() {
+                label(&content, &track.artist, 141., 69., false)?;
+            }
             let toggle = if track.playing {
                 TransportGlyph::Pause
             } else {

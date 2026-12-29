@@ -441,7 +441,7 @@ impl App {
         self.weather_now(key.language, key.temperature_unit)
     }
 
-    fn weather_now(&self, language: Language, unit: WeatherTemperatureUnit) -> Model {
+    pub(super) fn weather_now(&self, language: Language, unit: WeatherTemperatureUnit) -> Model {
         let cached = self.weather.service.cached(Instant::now());
         let text = weather::text::text(language);
         let saved = self.config.weather_location_mode == WeatherLocationMode::Auto

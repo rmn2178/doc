@@ -592,3 +592,43 @@ mod battery_color_tests {
         }
     }
 }
+
+impl Gfx {
+    /// Minute precision matches the desktop window's existing wake schedule.
+    pub fn clock_dial(&self, side: u32) -> Result<CompositionSurfaceBrush> {
+        self.draw(side, side, |dc| {
+            let u = side as f32 / 136.;
+            let center = Vector2::new(68. * u, 68. * u);
+            let point = |tick: f32, radius: f32| {
+                let angle = tick * std::f32::consts::TAU / 60.;
+                Vector2::new(
+                    center.X + angle.sin() * radius * u,
+                    center.Y - angle.cos() * radius * u,
+                )
+            };
+            // SAFETY: all brushes are created by the drawing context and live through the calls.
+            unsafe {
+                let face = dc.CreateSolidColorBrush(&rgb(0.98, 0.98, 0.99, 0.98), None)?;
+                let dark = dc.CreateSolidColorBrush(&rgb(0.08, 0.08, 0.10, 1.), None)?;
+
+                let circle = |r| D2D1_ELLIPSE {
+                    point: center,
+                    radiusX: r * u,
+                    radiusY: r * u,
+                };
+                dc.FillEllipse(&circle(68.), &face);
+                for i in 0..60 {
+                    let major = i % 5 == 0;
+                    dc.DrawLine(
+                        point(i as f32, if major { 59. } else { 62. }),
+                        point(i as f32, 65.),
+                        &dark,
+                        if major { 1.6 * u } else { 0.65 * u },
+                        None,
+                    );
+                }
+            }
+            Ok(())
+        })
+    }
+}

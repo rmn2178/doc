@@ -153,6 +153,7 @@ pub struct Gfx {
     // Surfaces depend on this device, so it must outlive them.
     _d2d: ID2D1Device,
     dwrite: IDWriteFactory,
+    pub(crate) glass_tiles: crate::scene::GlassTiles,
     on_error: Option<fn(&anyhow::Error)>,
 }
 
@@ -211,6 +212,7 @@ impl Gfx {
                 DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)
                     .context("inicio gráfico: crear DirectWrite")?
             },
+            glass_tiles: Default::default(),
             on_error: None,
         })
     }

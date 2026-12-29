@@ -4156,3 +4156,39 @@ input.tint-swatch::-webkit-color-swatch {
 .date-ink[data-ink="dark"] {
   background: #16171b;
 }
+
+.glass-date-preview {
+  display: grid;
+  grid-template-columns: repeat(2, calc(164 * var(--u)));
+  gap: calc(16 * var(--u));
+  pointer-events: none;
+}
+.glass-date-preview > div {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  border: 1px solid #ffffff55;
+  background: linear-gradient(145deg, #ffffff26, #12172333);
+  backdrop-filter: blur(7px);
+  border-radius: 17%;
+  box-shadow: inset 0 1px #ffffff44, 0 2px 8px #0002;
+  color: white;
+  font: 600 calc(54 * var(--u))/1 system-ui;
+}
+.glass-date-preview strong {
+  font-size: calc(26 * var(--u));
+  color: #ff6257;
+  text-transform: uppercase;
+}
+.glass-date-preview i {
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff9417 4%, transparent 5%),
+    conic-gradient(transparent 48deg, #18181b 49deg 54deg, transparent 55deg 284deg,
+    #18181b 285deg 291deg, transparent 292deg), #fafafa;
+  border: calc(9 * var(--u)) solid #eee;
+}

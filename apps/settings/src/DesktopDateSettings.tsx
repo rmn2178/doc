@@ -91,6 +91,7 @@ export function DesktopDateSettings({
         texts={t}
         wallpaper={wallpaper}
         fonts={fonts}
+        weather={config.weather ?? true}
         onMove={move}
       />
       <Card>
@@ -99,6 +100,21 @@ export function DesktopDateSettings({
             label={t.dateShow}
             checked={date.enabled}
             onChange={(enabled) => set({ enabled })}
+          />
+        </Row>
+        <Row label="Glass widgets" hint="Analog clock, monthly calendar and weather. Drag the group on your desktop to move it.">
+          <Toggle
+            label="Glass widgets"
+            checked={date.enabled && !!date.glassCards}
+            onChange={(glassCards) => {
+              const initial = place.x === 5000 && place.y === 2400;
+              onChange({
+                desktopDate: { ...date, glassCards, enabled: true },
+                ...(glassCards && initial ? {
+                  desktopDatePlace: { ...place, x: 1150, y: 650 }
+                } : {}),
+              });
+            }}
           />
         </Row>
       </Card>
@@ -338,12 +354,14 @@ function DatePreview({
   wallpaper,
   fonts,
   onMove,
+  weather,
 }: {
   date: DesktopDate;
   place: DesktopDatePlace;
   texts: Texts;
   wallpaper: string | null;
   fonts: DateFonts | null;
+  weather: boolean;
   onMove: (patch: Partial<DesktopDatePlace>) => void;
 }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -456,9 +474,17 @@ function DatePreview({
           grab.current = null;
         }}
       >
+        {date.glassCards ? (
+          <div className="glass-date-preview">
+            <div><i /></div>
+            <div><strong>{new Date().toLocaleDateString(undefined, {month: "short"})}</strong>{new Date().getDate()}</div>
+            {weather ? <div aria-label="Weather">&#9728;</div> : null}
+          </div>
+        ) : <>
         <b>{native?.words.day}</b>
         {native?.words.date ? <span>{native.words.date}</span> : null}
         {native?.words.time ? <span>{native.words.time}</span> : null}
+        </>}
       </div>
     </div>
   );

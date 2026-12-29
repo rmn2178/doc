@@ -94,12 +94,25 @@ impl App {
         {
             self.desktop_date = None;
         }
+        let forecast = (settings.glass_cards && self.config.weather).then(|| {
+            self.weather_now(
+                crate::strings::language(),
+                self.config.weather_temperature_unit,
+            )
+        });
         let fresh = self.desktop_date.is_none();
         let widget = match &mut self.desktop_date {
             Some(widget) => widget,
             empty => empty.insert(Widget::new(&self.gfx, settings.locked)?),
         };
-        widget.show(&self.gfx, settings, place, &monitor, monitor.scale)?;
+        widget.show(
+            &self.gfx,
+            settings,
+            place,
+            &monitor,
+            monitor.scale,
+            forecast.as_ref(),
+        )?;
         if fresh && needs_sample(settings) {
             let _ = widget.wallpaper_changed();
             widget.read_wallpaper(&monitor);

@@ -2,7 +2,7 @@
 //!
 //! Hiding the Windows taskbar also hides its clock and status area; this bar
 //! brings them back: the name of the app in front, the battery, a control
-//! center button (opens the Windows quick settings: network, volume,
+//! center button (glass controls and Windows quick settings for network, volume,
 //! brightness) and the date and time (opens the notification center).
 //!
 //! Cost while idle: one timer that fires once a minute, on the minute, to

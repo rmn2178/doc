@@ -183,6 +183,7 @@ export type IconProblem = "format" | "size" | "square" | "dimensions" | "save";
 
 /** `orange-config`'s `DesktopDate`. */
 export interface DesktopDate {
+  glassCards?: boolean;
   enabled: boolean;
   size: number;
   color: "auto" | "wallpaper" | "light" | "dark" | "custom";

@@ -659,8 +659,15 @@ impl MenuBar {
             if system::animations_enabled()
                 && self.look.as_ref().and_then(|l| l.panel) != look.panel
             {
-                let _ =
-                    animate_volume_enter(gfx, &group, (left + right) / 2., height, px(6.), false);
+                let _ = animate_island_enter(
+                    gfx,
+                    &group,
+                    (left + right) / 2.,
+                    height,
+                    px(7.),
+                    false,
+                    false,
+                );
             }
             self.panel_visual = Some(group);
             self.panel_span = span;

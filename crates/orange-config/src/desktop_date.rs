@@ -64,6 +64,7 @@ pub enum DateFormat {
 pub struct DesktopDate {
     /// Off by default: the desktop is the user's.
     pub enabled: bool,
+    pub glass_cards: bool,
     /// Percent of its normal size.
     pub size: u32,
     pub color: DateColor,
@@ -89,6 +90,7 @@ impl Default for DesktopDate {
     fn default() -> Self {
         Self {
             enabled: false,
+            glass_cards: false,
             size: 100,
             color: DateColor::Auto,
             custom_color: DEFAULT_COLOR.into(),

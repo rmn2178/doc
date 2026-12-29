@@ -15,6 +15,7 @@ mod glass;
 mod material_tests;
 #[path = "scene/optics.rs"]
 mod optics;
+pub(crate) use optics::GlassTiles;
 #[path = "scene/theme.rs"]
 mod theme;
 

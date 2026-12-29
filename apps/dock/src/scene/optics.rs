@@ -69,6 +69,16 @@ fn tile(radius: f32, scale: f32, light: bool, dock: bool, vertical: bool) -> Ico
     }
 }
 
+// Device-scoped: do not share GPU surfaces across graphics recovery.
+// Only the immutable tile is shared. Each visual owns its nine-grid brush.
+#[derive(Default)]
+pub(crate) struct GlassTiles(std::cell::RefCell<Vec<Tile>>);
+struct Tile {
+    key: (u32, u32, bool, bool, bool),
+    source: CompositionSurfaceBrush,
+    inset: f32,
+}
+
 pub(super) fn brush(
     gfx: &Gfx,
     radius: f32,
@@ -77,11 +87,41 @@ pub(super) fn brush(
     dock: bool,
     edge: DockEdge,
 ) -> Result<CompositionBrush> {
-    let image = tile(radius, scale, light, dock, edge != DockEdge::Bottom);
-    let source = gfx.icon_brush(&image, image.width)?;
-    source.SetStretch(CompositionStretch::Fill)?;
+    let vertical = edge != DockEdge::Bottom;
+    let key = (
+        radius.to_bits(),
+        scale.to_bits(),
+        light && dock,
+        dock,
+        vertical,
+    );
+    let cached = gfx
+        .glass_tiles
+        .0
+        .borrow()
+        .iter()
+        .find(|t| t.key == key)
+        .map(|t| (t.source.clone(), t.inset));
+    let (source, inset) = if let Some(hit) = cached {
+        hit
+    } else {
+        let image = tile(radius, scale, light, dock, vertical);
+        let source = gfx.icon_brush(&image, image.width)?;
+        source.SetStretch(CompositionStretch::Fill)?;
+        let inset = (image.width / 2 - 1) as f32;
+        let mut cache = gfx.glass_tiles.0.borrow_mut();
+        if cache.len() >= 8 {
+            cache.remove(0);
+        }
+        cache.push(Tile {
+            key,
+            source: source.clone(),
+            inset,
+        });
+        (source, inset)
+    };
     let grid = gfx.compositor.CreateNineGridBrush()?;
-    grid.SetInsets((image.width / 2 - 1) as f32)?;
+    grid.SetInsets(inset)?;
     grid.SetSource(&source)?;
     Ok(grid.cast()?)
 }

@@ -53,6 +53,8 @@ use crate::{
     weather::close_tree,
 };
 
+mod cards;
+
 const TICK: usize = 1;
 const SAMPLED: u32 = WM_APP + 1;
 /// How far the pointer goes before a press is a drag, in pixels.
@@ -100,6 +102,7 @@ pub struct Widget {
     /// The wallpaper Windows showed when it was last read.
     wallpaper: Option<SystemTime>,
     drawn: Option<Drawn>,
+    cards: Option<cards::Group>,
     /// Empty room around the text, in pixels.
     margin: i32,
     size: (i32, i32),
@@ -156,6 +159,7 @@ impl Widget {
             sample: None,
             wallpaper: None,
             drawn: None,
+            cards: None,
             margin: 0,
             size: (0, 0),
             locked,
@@ -176,8 +180,29 @@ impl Widget {
         place: &DesktopDatePlace,
         monitor: &Monitor,
         scale: f32,
+        forecast: Option<&crate::weather::Model>,
     ) -> Result<()> {
-        self.draw(gfx, settings, monitor, scale)?;
+        if settings.glass_cards {
+            let unit = (scale * settings.size as f32 / 100.)
+                .min((monitor.screen.right - monitor.screen.left) as f32 / 350.)
+                .min((monitor.screen.bottom - monitor.screen.top) as f32 / 350.);
+            self.size = cards::update(
+                &mut self.cards,
+                &self.root,
+                gfx,
+                unit,
+                forecast,
+                settings.opacity,
+            )?;
+            self.margin = 0;
+            self.drawn = None;
+        } else {
+            if self.cards.take().is_some() || self.drawn.is_none() {
+                self.root.Children()?.RemoveAll()?;
+                self.root.Children()?.InsertAtTop(&self.text)?;
+            }
+            self.draw(gfx, settings, monitor, scale)?;
+        }
         if !dragging() {
             let (x, y) = corner(
                 place,
