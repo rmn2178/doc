@@ -1,7 +1,7 @@
 //! The companion's rounds, and its native windows offscreen.
 use super::*;
 use anyhow::Context;
-use muelle_core::frame::DockEdge;
+use orange_core::frame::DockEdge;
 use windows::Win32::{Foundation::RECT, UI::WindowsAndMessaging::GetWindowRect};
 
 #[test]

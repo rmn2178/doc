@@ -12,9 +12,9 @@ use super::{
     mochi::MOCHI,
     santa,
 };
-pub use muelle_config::MascotFace as Face;
-use muelle_config::{MASCOT_COLUMNS, MascotDesign};
-use muelle_shell::icons::IconImage;
+pub use orange_config::MascotFace as Face;
+use orange_config::{MASCOT_COLUMNS, MascotDesign};
+use orange_shell::icons::IconImage;
 
 /// Sprite cells. `.` is transparent.
 pub(super) fn color(cell: u8) -> Option<[u8; 3]> {

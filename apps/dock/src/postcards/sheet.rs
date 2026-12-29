@@ -66,7 +66,7 @@ impl Sheet {
         let corner = place(from, (width, height), screen);
         let root = gfx.compositor.CreateContainerVisual()?;
         root.SetSize(Vector2::new(size.0, size.1))?;
-        let hwnd = create_window(w!("MuellePostcard"), w!("Muelle"), Some(procedure))?;
+        let hwnd = create_window(w!("ORANGEPostcard"), w!("ORANGE"), Some(procedure))?;
         // SAFETY: Our own live window; the position is only a move.
         let target = unsafe {
             SetWindowPos(

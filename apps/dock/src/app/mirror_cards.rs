@@ -3,8 +3,8 @@
 //! menus open there. Dragging a card to another place is the main Dock's.
 
 use anyhow::Result;
-use muelle_config::{DockWidget, WeatherStyle};
-use muelle_core::frame::DockEdge;
+use orange_config::{DockWidget, WeatherStyle};
+use orange_core::frame::DockEdge;
 use windows::Win32::{
     Foundation::{HWND, RECT},
     UI::WindowsAndMessaging::SetTimer,
@@ -217,7 +217,7 @@ impl App {
                 }
                 (Err(error), _) => {
                     crate::recovery::graphics_error(&error);
-                    muelle_shell::log::line(&format!("tarjeta en otra pantalla: {error:#}"));
+                    orange_shell::log::line(&format!("tarjeta en otra pantalla: {error:#}"));
                 }
                 (Ok(_), None) => {}
             }
@@ -227,7 +227,7 @@ impl App {
     fn drop_mirror_card(&mut self, index: usize, at: usize, error: &anyhow::Error) {
         self.dock_mirrors[index].cards.remove(at);
         crate::recovery::graphics_error(error);
-        muelle_shell::log::line(&format!("tarjeta en otra pantalla: {error:#}"));
+        orange_shell::log::line(&format!("tarjeta en otra pantalla: {error:#}"));
     }
 
     /// Every card there, after those Docks were drawn or moved.

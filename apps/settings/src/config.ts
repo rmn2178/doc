@@ -42,7 +42,7 @@ export type DockWidget =
   | "quote"
   | "accessories"
   | "status";
-/** The user's own mascot, as `muelle_config::MascotDesign` saves it. */
+/** The user's own mascot, as `orange_config::MascotDesign` saves it. */
 export type MascotDesign = { name: string } & Record<string, unknown>;
 export type MascotMaker = "claude" | "codex";
 /** Mirrors `mascot_maker::Problem`. */
@@ -122,7 +122,7 @@ export interface SearchKeyword {
   url: string;
 }
 
-/** Mirrors `muelle_config::SearchConfig`. */
+/** Mirrors `orange_config::SearchConfig`. */
 export interface SearchConfig {
   enabled: boolean;
   hotkey: string;
@@ -166,7 +166,7 @@ export interface SearchConfig {
   keywords: SearchKeyword[];
 }
 
-/** The ranges `muelle_config` keeps these settings within. */
+/** The ranges `orange_config` keeps these settings within. */
 export const SEARCH_LIMITS = {
   width: { min: 520, max: 960 },
   opacity: { min: 30, max: 95 },
@@ -176,12 +176,12 @@ export const SEARCH_LIMITS = {
   contentResults: { min: 1, max: 6 },
 } as const;
 
-/** Mirrors `muelle_config::MenuBarIcon`. */
+/** Mirrors `orange_config::MenuBarIcon`. */
 export type MenuBarIcon = "ring" | "windows" | "macos" | "custom";
-/** Why a picture was refused: `muelle_shell::menu_icon::Problem` codes. */
+/** Why a picture was refused: `orange_shell::menu_icon::Problem` codes. */
 export type IconProblem = "format" | "size" | "square" | "dimensions" | "save";
 
-/** `muelle-config`'s `DesktopDate`. */
+/** `orange-config`'s `DesktopDate`. */
 export interface DesktopDate {
   enabled: boolean;
   size: number;
@@ -217,7 +217,7 @@ export interface DateFonts {
   own: string | null;
 }
 
-/** Mirrors `muelle_config::Config`. */
+/** Mirrors `orange_config::Config`. */
 export interface Config {
   version: number;
   pinned: string[];
@@ -407,7 +407,7 @@ export const MAX_MAGNIFIED_SIZE = 160;
 
 export const loadConfig = () => invoke<Config>("get_config");
 /** A `.catch` handler for failures the window recovers from on its own:
- * nothing is shown, but the error is written to muelle.log. */
+ * nothing is shown, but the error is written to orange.log. */
 export const logError = (context: string) => (error: unknown) => {
   void invoke<void>("log_frontend_error", {
     context,
@@ -506,7 +506,7 @@ export const createMascot = (
 export const cancelMascot = () => invoke<void>("cancel_mascot");
 export const readMascot = (text: string) =>
   invoke<MadeMascot>("read_mascot", { text });
-/** How a mascot is doing in the gallery, and whether this Muelle sent it. */
+/** How a mascot is doing in the gallery, and whether this ORANGE sent it. */
 export interface MascotPlace {
   id: string;
   mine: boolean;
@@ -522,7 +522,7 @@ export const publishedMascot = (design: MascotDesign) =>
   invoke<MascotPlace | null>("published_mascot", { design });
 export const openMascotGallery = (id?: string) =>
   invoke<void>("open_mascot_gallery", { id: id ?? null });
-/** The link of "Use in Muelle" on the site, once. */
+/** The link of "Use in ORANGE" on the site, once. */
 export const linkedMascot = () => invoke<string | null>("linked_mascot");
 export const mascotInstructions = (description: string) =>
   invoke<string>("mascot_instructions", { description });

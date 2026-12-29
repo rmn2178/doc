@@ -7,8 +7,8 @@
 
 use std::cell::RefCell;
 
-use muelle_config::ClockFormat;
-use muelle_shell::system;
+use orange_config::ClockFormat;
+use orange_shell::system;
 use windows::{
     Foundation::DateTime,
     Globalization::DateTimeFormatting::DateTimeFormatter,
@@ -152,7 +152,7 @@ mod tests {
     use anyhow::{Context, Result};
     use windows::core::h;
 
-    use muelle_config::ClockFormat;
+    use orange_config::ClockFormat;
 
     use super::{
         DATE_TEMPLATE, build_formatter, civil_date_to_winrt, days_from_civil, local_date_text, text,

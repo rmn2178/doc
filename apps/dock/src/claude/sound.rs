@@ -59,7 +59,7 @@ fn play(kind: Kind) {
         )
     };
     if !played.as_bool() {
-        muelle_shell::log::line("no se pudo reproducir el sonido del aviso de Claude Code");
+        orange_shell::log::line("no se pudo reproducir el sonido del aviso de Claude Code");
     }
 }
 

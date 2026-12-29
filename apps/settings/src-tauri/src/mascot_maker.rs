@@ -1,7 +1,7 @@
 //! The user's own mascot, drawn by the AI they already pay for: Claude Code or
-//! Codex, signed in with their plan. Muelle brings the instructions; the AI
+//! Codex, signed in with their plan. ORANGE brings the instructions; the AI
 //! only answers with text, from an empty folder, without tools but seeing the
-//! logo of a link (`mascot_reference`), and what it answers is checked before it is shown (`muelle_config::MascotDesign`).
+//! logo of a link (`mascot_reference`), and what it answers is checked before it is shown (`orange_config::MascotDesign`).
 //! Any other AI works by hand: its chat gets the same instructions.
 
 use std::{
@@ -18,14 +18,14 @@ use std::{
     time::{Duration, Instant},
 };
 
-use muelle_config::{MASCOT_COLUMNS, MascotDesign, MascotFace};
-use muelle_shell::{icons::IconImage, worker_job::WorkerJob};
+use orange_config::{MASCOT_COLUMNS, MascotDesign, MascotFace};
+use orange_shell::{icons::IconImage, worker_job::WorkerJob};
 use serde::{Deserialize, Serialize};
 
 use crate::{mascot_gallery, mascot_reference};
 
 /// The same ones the site gives to use with any other AI.
-const INSTRUCTIONS: &str = include_str!("../../../../muelle/src/lib/mascot-prompt.md");
+const INSTRUCTIONS: &str = include_str!("../../../../orange/src/lib/mascot-prompt.md");
 const MAX_DESCRIPTION: usize = 300;
 const TIMEOUT: Duration = Duration::from_secs(180);
 /// A wrong drawing goes back to be corrected this many times.
@@ -153,7 +153,7 @@ impl Desk {
     fn new() -> std::io::Result<Self> {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let name = format!(
-            "muelle-mascot-{}-{}",
+            "orange-mascot-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         );
@@ -263,7 +263,7 @@ fn ask(
         Ok((desk, child, job))
     };
     let (desk, mut child, job) = started().map_err(|error| {
-        muelle_shell::log::line(&format!("crear mascota ({maker:?}): {error}"));
+        orange_shell::log::line(&format!("crear mascota ({maker:?}): {error}"));
         Problem::Failed
     })?;
     let deadline = Instant::now() + TIMEOUT;
@@ -288,7 +288,7 @@ fn ask(
     let problem = status.map_or(Problem::Failed, |_| {
         why(&format!("{answer}\n{}", desk.read("problems")))
     });
-    muelle_shell::log::line(&format!(
+    orange_shell::log::line(&format!(
         "crear mascota ({maker:?}): {status:?}, {problem:?}"
     ));
     Err(problem)
@@ -379,7 +379,7 @@ fn make(
         match drawn(&answer).and_then(with_a_clear_face) {
             Ok(design) => return Ok(design),
             Err(wrong) => {
-                muelle_shell::log::line(&format!("crear mascota: dibujo rechazado: {wrong}"));
+                orange_shell::log::line(&format!("crear mascota: dibujo rechazado: {wrong}"));
                 question = format!(
                     "{wanted}\n\nYour previous answer was refused: {wrong}\nPrevious answer:\n{answer}\nAnswer with the whole corrected JSON object."
                 );
@@ -505,7 +505,7 @@ pub fn mascot_correction(text: String) -> Option<String> {
 mod tests {
     use super::*;
 
-    const CAT: &str = include_str!("../../../../crates/muelle-config/src/mascot_design/cat.json");
+    const CAT: &str = include_str!("../../../../crates/orange-config/src/mascot_design/cat.json");
 
     #[test]
     fn the_instructions_carry_an_example_that_passes_their_own_rules() {
@@ -591,14 +591,14 @@ mod tests {
             };
             let start = Instant::now();
             let mut times = 0;
-            let text = env::var("MUELLE_MASCOT").unwrap_or_else(|_| "un panda con gorra".into());
+            let text = env::var("ORANGE_MASCOT").unwrap_or_else(|_| "un panda con gorra".into());
             let (question, picture) = with_reference(wanted(&text, 1))?;
             let design = make(&question, &AtomicBool::new(false), |question, cancel| {
                 times += 1;
                 ask(maker, &program, question, picture.as_deref(), cancel)
             })?;
             println!("{maker:?} {:?} {times} {}", start.elapsed(), design.name());
-            if let Some(output) = env::var_os("MUELLE_MASCOT_EXPORT") {
+            if let Some(output) = env::var_os("ORANGE_MASCOT_EXPORT") {
                 let json = serde_json::to_string(&design).unwrap_or_default();
                 let _ = fs::write(PathBuf::from(output).join(format!("{maker:?}.json")), json);
             }

@@ -1,7 +1,7 @@
 //! The preview and the font of the date on the desktop.
 
-use muelle_config::DesktopDate;
-use muelle_shell::desktop_date::{self as date, Words, font};
+use orange_config::DesktopDate;
+use orange_shell::desktop_date::{self as date, Words, font};
 use serde::Serialize;
 use std::path::Path;
 
@@ -56,7 +56,7 @@ pub async fn pick_date_font(
         .map(|hwnd| hwnd.0 as isize)
         .unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
-        let Some(picked) = muelle_shell::folder::pick_font(owner, &fonts) else {
+        let Some(picked) = orange_shell::folder::pick_font(owner, &fonts) else {
             return Ok(None);
         };
         font::import(Path::new(&picked), current.as_deref().map(Path::new))

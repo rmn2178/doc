@@ -6,7 +6,7 @@ use crate::{
     weather::{Face as Paint, Key, glass_tile, label},
 };
 use anyhow::Result;
-use muelle_shell::system;
+use orange_shell::system;
 use windows::{UI::Composition::ContainerVisual, core::w};
 use windows_numerics::Vector2;
 
@@ -145,7 +145,7 @@ mod tests {
     }
 
     /// Draws the clocks (wide, narrow, and narrow with a 12-hour marker and a
-    /// long month; dark and light) at the top left of the screen; with `MUELLE_CLOCK_SHOT` set they stay a moment
+    /// long month; dark and light) at the top left of the screen; with `ORANGE_CLOCK_SHOT` set they stay a moment
     /// to be captured.
     #[test]
     #[ignore = "native: draws on screen"]
@@ -187,7 +187,7 @@ mod tests {
                     },
                     scale,
                     revision: 0,
-                    language: muelle_config::Language::Es,
+                    language: orange_config::Language::Es,
                     temperature_unit: Default::default(),
                     style: Default::default(),
                 };
@@ -201,7 +201,7 @@ mod tests {
                 cards.push(Card::new(&gfx, key, &face)?);
             }
         }
-        if std::env::var_os("MUELLE_CLOCK_SHOT").is_some() {
+        if std::env::var_os("ORANGE_CLOCK_SHOT").is_some() {
             use windows::Win32::UI::WindowsAndMessaging::{
                 DispatchMessageW, MSG, PM_REMOVE, PeekMessageW,
             };

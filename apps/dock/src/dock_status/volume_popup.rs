@@ -12,8 +12,8 @@ use std::{
 };
 
 use anyhow::Result;
-use muelle_core::frame::DockEdge;
-use muelle_shell::{
+use orange_core::frame::DockEdge;
+use orange_shell::{
     status::{AudioWatch, Volume},
     system,
 };
@@ -480,7 +480,7 @@ impl VolumePopup {
         let mut covers = (0, std::array::from_fn(|_| None));
         let mut progress = None;
         let empty_lib = media::LibrarySnapshot::default();
-        let empty_search = muelle_search::textfield::TextField::default();
+        let empty_search = orange_search::textfield::TextField::default();
         let mut canvas = PlayerCanvas {
             island_hits: &mut self.hits,
             library_list_hit: &mut list_hit,
@@ -1048,7 +1048,7 @@ impl VolumePopup {
             }
         }
         if let Err(error) = self.flush_volume() {
-            muelle_shell::log::line(&format!("ajustar volumen (estado dock): {error:#}"));
+            orange_shell::log::line(&format!("ajustar volumen (estado dock): {error:#}"));
         }
         self.volume_target = None;
         Ok(true)
@@ -1085,7 +1085,7 @@ fn create_window(bounds: RECT) -> Result<HWND> {
     static CLASS: OnceLock<()> = OnceLock::new();
     unsafe {
         let instance = GetModuleHandleW(None)?;
-        let class = w!("MuelleDockVolumePopup");
+        let class = w!("ORANGEDockVolumePopup");
         CLASS.get_or_init(|| {
             RegisterClassW(&WNDCLASSW {
                 lpfnWndProc: Some(popup_proc),
@@ -1098,7 +1098,7 @@ fn create_window(bounds: RECT) -> Result<HWND> {
         let hwnd = CreateWindowExW(
             WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
             class,
-            w!("Muelle Volume"),
+            w!("ORANGE Volume"),
             WS_POPUP,
             bounds.left,
             bounds.top,
@@ -1182,7 +1182,7 @@ unsafe extern "system" fn popup_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM)
 mod tests {
     use super::{compute_bounds, compute_layout};
     use crate::menubar::{Span, volume_mixer::MixerSide};
-    use muelle_core::frame::DockEdge;
+    use orange_core::frame::DockEdge;
     use windows::Win32::Foundation::RECT;
 
     fn screen() -> RECT {

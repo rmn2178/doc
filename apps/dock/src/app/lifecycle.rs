@@ -9,8 +9,8 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use muelle_core::{attention::Attention, spring::Spring};
-use muelle_shell::{
+use orange_core::{attention::Attention, spring::Spring};
+use orange_shell::{
     appbar::AppBar,
     power, power_mode,
     recycle_bin::BinWatch,
@@ -135,7 +135,7 @@ pub(super) fn create_visual_surface(
         let visual = CreateWindowExW(
             style,
             VISUAL_WINDOW_CLASS,
-            w!("Muelle"),
+            w!("ORANGE"),
             WS_POPUP,
             0,
             0,
@@ -151,11 +151,11 @@ pub(super) fn create_visual_surface(
         // `SetWindowCompositionAttribute`. Failures fall back to solid glass
         // via `system::transparency_enabled`, so the return value is ignored.
         let _ = if recovery {
-            muelle_shell::system::enable_host_backdrop_for_recovery(visual.0 as isize)
+            orange_shell::system::enable_host_backdrop_for_recovery(visual.0 as isize)
         } else {
-            muelle_shell::system::enable_host_backdrop(visual.0 as isize)
+            orange_shell::system::enable_host_backdrop(visual.0 as isize)
         };
-        muelle_shell::system::set_window_transitions(visual.0 as isize, false);
+        orange_shell::system::set_window_transitions(visual.0 as isize, false);
         let target = match gfx
             .compositor
             .cast::<ICompositorDesktopInterop>()?
@@ -221,7 +221,7 @@ pub(super) fn message_loop() {
                 let status = GetMessageW(&mut msg, None, 0, 0);
                 if status.0 <= 0 {
                     if status.0 < 0 {
-                        eprintln!("muelle: error al leer la cola de mensajes de Windows");
+                        eprintln!("orange: error al leer la cola de mensajes de Windows");
                     }
                     return;
                 }
@@ -234,12 +234,12 @@ pub(super) fn message_loop() {
 
 pub fn run() -> Result<()> {
     let startup = Instant::now();
-    muelle_shell::log::line(concat!("inicio, versión ", env!("CARGO_PKG_VERSION")));
+    orange_shell::log::line(concat!("inicio, versión ", env!("CARGO_PKG_VERSION")));
     // Coarse, asynchronous checkpoints run only at startup. Native failures
     // need a last-known phase; Rust error handling cannot catch an access violation.
-    muelle_shell::log::line("inicio: gráficos y compositor");
+    orange_shell::log::line("inicio: gráficos y compositor");
     let gfx = Gfx::new()?.with_error_handler(crate::recovery::graphics_error);
-    muelle_shell::log::line("inicio: ventanas y destino de composición");
+    orange_shell::log::line("inicio: ventanas y destino de composición");
     // SAFETY: The thread is already a single-threaded COM apartment (see
     // `main`); OLE adds drag and drop on top of it and is released at the end.
     unsafe { OleInitialize(None).context("inicio: inicializar OLE")? };
@@ -262,7 +262,7 @@ pub fn run() -> Result<()> {
         let input = CreateWindowExW(
             base | WINDOW_EX_STYLE::default(),
             class,
-            w!("Muelle"),
+            w!("ORANGE"),
             WS_POPUP,
             0,
             0,
@@ -275,8 +275,8 @@ pub fn run() -> Result<()> {
         )?;
         let (visual, target) = create_visual_surface(&gfx, false)?;
 
-        muelle_shell::log::line("inicio: configuración y servicios de Windows");
-        muelle_config::migrate_legacy_folder();
+        orange_shell::log::line("inicio: configuración y servicios de Windows");
+        orange_config::migrate_legacy_folder();
         let config = load_config();
         strings::set_language(config.language);
         crate::mascot::custom::set(config.mascot_design.as_ref());
@@ -291,9 +291,9 @@ pub fn run() -> Result<()> {
             .dock_monitor
             .as_deref()
             .and_then(|id| {
-                let displays = muelle_shell::system::displays::connected();
-                muelle_shell::system::displays::selected(&displays, id)
-                    .or_else(muelle_shell::system::primary_monitor)
+                let displays = orange_shell::system::displays::connected();
+                orange_shell::system::displays::selected(&displays, id)
+                    .or_else(orange_shell::system::primary_monitor)
             })
             .map(|monitor| monitor.screen);
         let mut app = App {
@@ -329,7 +329,7 @@ pub fn run() -> Result<()> {
             bin_watch: BinWatch::register(input, BIN_CHANGED),
             _saver_watch: power::SaverWatch::new(input.0 as isize),
             app_watches: super::pin_sync::watch_installs(input.0 as isize),
-            pin_watch: muelle_shell::pins::watch(input.0 as isize, PINS_CHANGED),
+            pin_watch: orange_shell::pins::watch(input.0 as isize, PINS_CHANGED),
             badge_watch: status::watch_taskbar_settings(input.0 as isize, TASKBAR_PREFS_CHANGED),
             attention: Attention::default(),
             attention_enabled: status::taskbar_badges_enabled(),
@@ -420,7 +420,7 @@ pub fn run() -> Result<()> {
         };
         let _ = TASKBAR_CREATED.set(RegisterWindowMessageW(w!("TaskbarCreated")));
         let _ = CONFIG_CHANGED.set(RegisterWindowMessageW(
-            muelle_shell::dock_link::CONFIG_CHANGED,
+            orange_shell::dock_link::CONFIG_CHANGED,
         ));
         MAIN_WINDOW.store(input.0 as isize, Ordering::Relaxed);
         // The dock inherits the "ignore Ctrl+C" attribute from its parent
@@ -431,7 +431,7 @@ pub fn run() -> Result<()> {
         // Replace any broken `shell:AppsFolder\Microsoft.Windows.Explorer` pin
         // imported before File Explorer was excluded from targetless shortcuts.
         app.migrate_legacy_explorer_pin();
-        muelle_shell::log::line("inicio: composición inicial del Dock");
+        orange_shell::log::line("inicio: composición inicial del Dock");
         app.sync().context("inicio: componer el Dock")?;
         // `sync` recomposes only when the list changes; run it unconditionally at startup.
         if app.stage.is_none() {
@@ -447,13 +447,13 @@ pub fn run() -> Result<()> {
         // strip is reserved through Explorer), and composition cannot show
         // anything until the message loop runs. See `start_menu_bar`.
         if let Err(error) = app.on_commit(MENU_BAR_START) {
-            muelle_shell::log::line(&format!("inicio: primer fotograma del Dock: {error:#}"));
+            orange_shell::log::line(&format!("inicio: primer fotograma del Dock: {error:#}"));
             app.start_menu_bar()?;
         }
 
         // The shell notifies this window when a window is created, closed,
         // activated, or requests attention.
-        muelle_shell::log::line("inicio: eventos y arrastrar/soltar");
+        orange_shell::log::line("inicio: eventos y arrastrar/soltar");
         let _ = SHELL_HOOK.set(RegisterWindowMessageW(w!("SHELLHOOK")));
         RegisterShellHookWindow(input)
             .ok()
@@ -545,7 +545,7 @@ pub fn run() -> Result<()> {
         // after an unlock (see `on_session_change`).
         app.arm_welcome();
         // Pins and unpins made on the Windows taskbar, and apps uninstalled,
-        // while Muelle was closed.
+        // while ORANGE was closed.
         app.read_pins();
         let _ = WTSRegisterSessionNotification(input, NOTIFY_FOR_THIS_SESSION);
         APP.set(Some(app));
@@ -553,13 +553,13 @@ pub fn run() -> Result<()> {
 
     query_bin_in_background();
 
-    muelle_shell::log::line(&format!(
+    orange_shell::log::line(&format!(
         "interfaz inicializada en {} ms desde app::run; comienza el bucle de mensajes",
         startup.elapsed().as_millis()
     ));
     message_loop();
     power_mode::restore_saver();
-    muelle_shell::screen::release_capture_cache();
+    orange_shell::screen::release_capture_cache();
     // The taskbar's overlay calls go back to Explorer.
     crate::overlays::stop();
     // SAFETY: The drop target was registered on this window in this thread.
@@ -581,7 +581,7 @@ pub fn run() -> Result<()> {
     // Out of the other programs before the dock is gone.
     crate::minimize_hook::stop();
     // Start opened on another display goes back where Windows keeps it.
-    muelle_shell::launcher::restore_start_menu();
+    orange_shell::launcher::restore_start_menu();
     let taking_over = APP.with_borrow_mut(|app| {
         app.as_mut().and_then(|app| {
             app.restore_transitions();
@@ -628,7 +628,7 @@ impl App {
                 .map_or(std::time::Duration::ZERO, |tried| {
                     UPDATE_EVERY.saturating_sub(tried.elapsed())
                 });
-            let wait = muelle_shell::updates::due_in(UPDATE_EVERY)
+            let wait = orange_shell::updates::due_in(UPDATE_EVERY)
                 .max(UPDATE_AFTER_START.saturating_sub(self.launched.elapsed()))
                 .max(since_try);
             SetTimer(Some(self.input), UPDATE_TIMER, millis(wait), None);
@@ -653,17 +653,17 @@ impl App {
             return;
         }
         // Recorded first: whatever happens, the next look is tomorrow.
-        muelle_shell::updates::mark_checked();
+        orange_shell::updates::mark_checked();
         self.update_tried = Some(Instant::now());
         self.schedule_update();
         let settings = env::current_exe()
             .ok()
-            .map(|exe| exe.with_file_name("muelle-settings.exe"))
+            .map(|exe| exe.with_file_name("orange-settings.exe"))
             .filter(|path| path.exists());
         if let Some(settings) = settings
             && let Err(error) = std::process::Command::new(settings).arg("--update").spawn()
         {
-            eprintln!("muelle: actualización: {error}");
+            eprintln!("orange: actualización: {error}");
         }
     }
 
@@ -688,7 +688,7 @@ impl App {
                 // Re-assert disabled DWM transitions immediately before handing
                 // back to the real window so apps that reset the attribute
                 // (e.g. Firefox) do not play Windows' restore zoom over genie.
-                muelle_shell::system::set_window_transitions(flight.hwnd, false);
+                orange_shell::system::set_window_transitions(flight.hwnd, false);
                 restore = Some(flight.hwnd);
             }
             if !going && let Some(snapshot) = flight.take_snapshot_for_restore() {
@@ -735,19 +735,19 @@ impl App {
         self.watch_win_key();
         // A dock that ended without exiting may have left Start's window on
         // another display.
-        muelle_shell::launcher::restore_start_menu();
+        orange_shell::launcher::restore_start_menu();
         // Otherwise the bar shows no app name until the user switches windows.
         if let Err(error) = self.update_menu_bar_app() {
-            eprintln!("muelle: barra superior: {error:#}");
+            eprintln!("orange: barra superior: {error:#}");
         }
         // Otherwise no bar is dimmed until the user switches windows.
         if self.config.menu_bar_dim_inactive {
             self.follow_focus();
             if let Err(error) = self.update_fullscreen() {
-                eprintln!("muelle: atenuar la barra de otras pantallas: {error:#}");
+                eprintln!("orange: atenuar la barra de otras pantallas: {error:#}");
             }
         }
-        muelle_shell::log::line(&format!(
+        orange_shell::log::line(&format!(
             "inicio: barra superior lista en {} ms, tras el primer fotograma del Dock",
             started.elapsed().as_millis()
         ));
@@ -763,7 +763,7 @@ impl App {
         }
         let window = self.input.0 as isize;
         self.taskbar_attempts = self.taskbar_attempts.saturating_add(1);
-        self.taskbar_worker = Some(thread::Builder::new().name("muelle-taskbar".into()).spawn(
+        self.taskbar_worker = Some(thread::Builder::new().name("orange-taskbar".into()).spawn(
             move || {
                 // Only with the guard watching, which gives the taskbar back
                 // if the dock dies. At sign-in it may still be starting.
@@ -796,7 +796,7 @@ impl App {
         }
         self.taskbar_repaired = Some(now);
         self.taskbar_attempts = 0;
-        muelle_shell::log::line("barra de Windows visible de nuevo; se vuelve a ocultar");
+        orange_shell::log::line("barra de Windows visible de nuevo; se vuelve a ocultar");
         self.request_taskbar(false)
     }
 
@@ -814,7 +814,7 @@ impl App {
                     SetTimer(Some(self.input), TASKBAR_TIMER, TASKBAR_DELAY_MS, None);
                 }
             } else {
-                muelle_shell::log::line(
+                orange_shell::log::line(
                     "barra de Windows pendiente tras 50 intentos; se reintentará en cuanto se muestre, al reiniciarse Explorer o al reanudar Windows",
                 );
                 // Beside the taskbar, then, rather than under maximized windows.

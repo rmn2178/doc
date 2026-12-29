@@ -149,7 +149,7 @@ fn persistence_restores_last_song_and_progress_even_after_empty_cold_boot_scan()
     use anyhow::Context;
 
     let state_file = env::temp_dir().join(format!(
-        "muelle-local-music-test-{}.json",
+        "orange-local-music-test-{}.json",
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos())
@@ -231,7 +231,7 @@ fn persistence_restores_last_song_and_progress_even_after_empty_cold_boot_scan()
 #[test]
 fn a_saved_track_that_never_played_is_not_brought_back_or_saved_again() {
     let state_file = env::temp_dir().join(format!(
-        "muelle-local-music-unplayed-{}.json",
+        "orange-local-music-unplayed-{}.json",
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos())

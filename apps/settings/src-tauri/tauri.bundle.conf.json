@@ -3,14 +3,14 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "Muelle",
-    "copyright": "Copyright (c) 2026 Muelle contributors",
-    "homepage": "https://github.com/crafter-station/Muelle",
+    "publisher": "ORANGE",
+    "copyright": "Copyright (c) 2026 ORANGE contributors",
+    "homepage": "https://github.com/rmn2178/doc",
     "shortDescription": "Dock estilo macOS para Windows",
     "category": "Utility",
-    "externalBin": ["binaries/muelle"],
+    "externalBin": ["binaries/orange"],
     "resources": {
-      "binaries/muelle_hook.dll": "muelle_hook.dll"
+      "binaries/orange_hook.dll": "orange_hook.dll"
     },
     "windows": {
       "nsis": {

@@ -12,8 +12,8 @@
 use std::{cell::Cell, sync::OnceLock};
 
 use anyhow::Result;
-use muelle_core::frame::DockEdge;
-use muelle_shell::{
+use orange_core::frame::DockEdge;
+use orange_shell::{
     icons::IconImage,
     system::{animations_enabled, energy_saver_on},
 };
@@ -432,7 +432,7 @@ mod tests {
         }
     }
 
-    /// With `MUELLE_USAGE_SHOT` set they stay a moment to be captured.
+    /// With `ORANGE_USAGE_SHOT` set they stay a moment to be captured.
     #[test]
     #[ignore = "native: creates windows"]
     fn native_without_the_theme_only_the_frost_and_its_mist_stay() -> Result<()> {
@@ -475,7 +475,7 @@ mod tests {
                 },
                 scale: 1.5,
                 revision: 0,
-                language: muelle_config::Language::Es,
+                language: orange_config::Language::Es,
                 temperature_unit: Default::default(),
                 style: Default::default(),
             };
@@ -487,7 +487,7 @@ mod tests {
             let flakes = if theme { FLAKES } else { 0 };
             assert_eq!(face.drifters.get(), usize::from(PUFFS + flakes));
         }
-        if std::env::var_os("MUELLE_USAGE_SHOT").is_some() {
+        if std::env::var_os("ORANGE_USAGE_SHOT").is_some() {
             let until = std::time::Instant::now() + std::time::Duration::from_secs(6);
             while std::time::Instant::now() < until {
                 let mut msg = MSG::default();

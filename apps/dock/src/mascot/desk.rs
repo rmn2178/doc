@@ -3,7 +3,7 @@
 //! them nothing moves.
 
 use anyhow::Result;
-use muelle_shell::icons::IconImage;
+use orange_shell::icons::IconImage;
 use std::time::Duration;
 use windows::{UI::Composition::SpriteVisual, core::h};
 use windows_numerics::Vector3;

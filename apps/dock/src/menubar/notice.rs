@@ -60,7 +60,7 @@ impl MenuBar {
         let result = self.set_notice(gfx, notice);
         for index in 0..self.mirrors.len() {
             if let Err(error) = self.lend(index, |bar| bar.set_notice(gfx, notice)) {
-                muelle_shell::log::line(&format!("barra superior en otra pantalla: {error:#}"));
+                orange_shell::log::line(&format!("barra superior en otra pantalla: {error:#}"));
             }
         }
         result

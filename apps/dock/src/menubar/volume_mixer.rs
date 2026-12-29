@@ -8,7 +8,7 @@
 //!   writes all run on a lazy background worker thread (`AppVolumeWorker`).
 
 use anyhow::Result;
-use muelle_shell::{icons::IconImage, power, status::AppAudioSession};
+use orange_shell::{icons::IconImage, power, status::AppAudioSession};
 use std::{
     sync::{
         Arc, Mutex,
@@ -137,7 +137,7 @@ impl AppVolumeWorker {
             let hwnd = self.hwnd;
             let notify_msg = self.notify_msg;
             let thread = thread::Builder::new()
-                .name("muelle-app-volume".into())
+                .name("orange-app-volume".into())
                 .spawn(move || run_worker(hwnd, notify_msg, receiver, latest))
                 .ok()?;
             self.worker = Some(WorkerHandle {
@@ -210,7 +210,7 @@ fn run_worker(
             handle_request(req, &mut pending_refresh);
         }
         if let Some((icon_side, generation)) = pending_refresh {
-            let sessions = muelle_shell::status::list_app_audio_sessions()
+            let sessions = orange_shell::status::list_app_audio_sessions()
                 .into_iter()
                 .enumerate()
                 .map(|(idx, session)| {
@@ -255,10 +255,10 @@ fn handle_request(req: WorkerRequest, pending_refresh: &mut Option<(u32, u64)>) 
             *pending_refresh = Some((icon_side, generation));
         }
         WorkerRequest::SetVolume { pids, percent } => {
-            let _ = muelle_shell::status::set_app_audio_volume(&pids, percent);
+            let _ = orange_shell::status::set_app_audio_volume(&pids, percent);
         }
         WorkerRequest::SetMute { pids, muted } => {
-            let _ = muelle_shell::status::set_app_audio_mute(&pids, muted);
+            let _ = orange_shell::status::set_app_audio_mute(&pids, muted);
         }
     }
 }
@@ -274,7 +274,7 @@ fn cached_icon(
     {
         return cached.clone();
     }
-    let icon = muelle_shell::icons::load_icon(exe_path, side)
+    let icon = orange_shell::icons::load_icon(exe_path, side)
         .ok()
         .map(|image| AppIcon(Arc::new(image)));
     if cache.len() >= APP_ICON_CACHE_MAX {

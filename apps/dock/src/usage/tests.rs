@@ -14,7 +14,7 @@ use std::{fs, path::Path, time::UNIX_EPOCH};
 #[test]
 fn claude_native_console_and_desktop_images_are_distinguished_without_path_guesses()
 -> anyhow::Result<()> {
-    let path = env::temp_dir().join(format!("muelle-claude-pe-{}.exe", std::process::id()));
+    let path = env::temp_dir().join(format!("orange-claude-pe-{}.exe", std::process::id()));
     struct Fixture(PathBuf);
     impl Drop for Fixture {
         fn drop(&mut self) {
@@ -193,7 +193,7 @@ fn opencode_never_reuses_oauth_dummy_keys_or_another_providers_credentials() {
 #[test]
 fn opencode_reads_native_windows_xdg_storage_without_changing_environment() -> anyhow::Result<()> {
     let root = env::temp_dir().join(format!(
-        "muelle-opencode-auth-{}-{}",
+        "orange-opencode-auth-{}-{}",
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
     ));
@@ -325,7 +325,7 @@ fn antigravity_cli_json_reports_measured_gemini_buckets_and_rejects_errors() {
 fn antigravity_cli_executable_prefers_path_and_falls_back_to_local_app_data() -> anyhow::Result<()>
 {
     let root = env::temp_dir().join(format!(
-        "muelle-agy-path-{}-{}",
+        "orange-agy-path-{}-{}",
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
     ));
@@ -672,7 +672,7 @@ fn zai_key_extraction_and_file_parsing() -> anyhow::Result<()> {
     assert_eq!(zai_key(None, Some(&dummy)), None);
 
     let root = env::temp_dir().join(format!(
-        "muelle-zai-auth-{}-{}",
+        "orange-zai-auth-{}-{}",
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
     ));

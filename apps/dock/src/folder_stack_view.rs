@@ -5,9 +5,9 @@
 use std::{collections::HashMap, path::Path, time::Instant};
 
 use anyhow::Result;
-use muelle_config::{FolderSort, FolderView};
-use muelle_core::frame::DockEdge;
-use muelle_shell::{
+use orange_config::{FolderSort, FolderView};
+use orange_core::frame::DockEdge;
+use orange_shell::{
     folder::{self, StackEntry},
     system::animations_enabled,
     tracker,
@@ -263,7 +263,7 @@ impl FolderStackView {
             back_was_down: false,
             foreground: tracker::foreground_window(),
         };
-        let _ = muelle_shell::system::enable_host_backdrop(hwnd.0 as isize);
+        let _ = orange_shell::system::enable_host_backdrop(hwnd.0 as isize);
         // SAFETY: This process owns the top-level destination window.
         view.target = Some(unsafe {
             gfx.compositor
@@ -1394,7 +1394,7 @@ fn scrollbar_thumb_height(viewport_height: f32, content_height: f32, min_height:
 }
 
 fn create_window() -> Result<HWND> {
-    let class = w!("MuelleFolderStackView");
+    let class = w!("ORANGEFolderStackView");
     // SAFETY: Registers a lightweight popup class and creates an owned HWND.
     unsafe {
         let instance = GetModuleHandleW(None)?;
@@ -1615,7 +1615,7 @@ mod tests {
             })?
         };
         let gfx = Gfx::new()?;
-        let folder = std::env::temp_dir().join(format!("muelle-stack-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("orange-stack-{}", std::process::id()));
         std::fs::create_dir_all(&folder)?;
         // More than a fan holds (#346).
         for number in 0..14 {

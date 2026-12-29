@@ -3,8 +3,8 @@
 
 use super::{Gfx, Island, MediaControl, MenuBar};
 use anyhow::Result;
-use muelle_search::input::{Edit, edit_key};
-use muelle_shell::launcher::{self, PanelFocus};
+use orange_search::input::{Edit, edit_key};
+use orange_shell::launcher::{self, PanelFocus};
 use windows::Win32::{
     Foundation::{HWND, LPARAM, WPARAM},
     UI::{
@@ -304,7 +304,7 @@ mod tests {
             CreateWindowExW(
                 WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
                 w!("STATIC"),
-                w!("Muelle keyboard fixture"),
+                w!("ORANGE keyboard fixture"),
                 WS_POPUP,
                 -32000,
                 -32000,
@@ -375,7 +375,7 @@ mod tests {
             unsafe { DefWindowProcW(hwnd, message, w, l) }
         }
         let module = unsafe { GetModuleHandleW(None)? };
-        let class = w!("Muelle.Music.Keyboard.Fixture");
+        let class = w!("ORANGE.Music.Keyboard.Fixture");
         anyhow::ensure!(
             unsafe {
                 RegisterClassW(&WNDCLASSW {
@@ -400,7 +400,7 @@ mod tests {
                         let _ = DestroyWindow(*window);
                     }
                     let _ = UnregisterClassW(
-                        w!("Muelle.Music.Keyboard.Fixture"),
+                        w!("ORANGE.Music.Keyboard.Fixture"),
                         Some(self.module.into()),
                     );
                     if restore {
@@ -419,7 +419,7 @@ mod tests {
                 CreateWindowExW(
                     WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
                     class,
-                    w!("Muelle keyboard fixture"),
+                    w!("ORANGE keyboard fixture"),
                     WS_POPUP,
                     -32000,
                     -32000,

@@ -35,7 +35,7 @@ export const FEATURE_ANNOUNCEMENTS: readonly FeatureAnnouncement[] =
     alreadyUsed: ADOPTION_CHECKS[item.id],
   }));
 
-const STORAGE_KEY = "muelle:whats-new-dismissed:v1";
+const STORAGE_KEY = "orange:whats-new-dismissed:v1";
 
 export function loadDismissedAnnouncements(): string[] {
   try {

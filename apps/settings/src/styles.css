@@ -4057,7 +4057,7 @@ input.tint-swatch::-webkit-color-swatch {
 
 /* Sized by their capitals, whatever the font, as the Dock does. */
 .date-text > * {
-  font-family: "Muelle Date Text", system-ui;
+  font-family: "ORANGE Date Text", system-ui;
   font-size-adjust: cap-height 0.72;
   font-weight: 400;
   line-height: 0.72;
@@ -4065,17 +4065,17 @@ input.tint-swatch::-webkit-color-swatch {
 
 .date-text > b {
   margin-right: calc(var(--u) * -44 * var(--spacing));
-  font-family: "Muelle Date Display", "Muelle Date Text", system-ui;
+  font-family: "ORANGE Date Display", "ORANGE Date Text", system-ui;
   font-size: calc(var(--u) * 44 / 0.72);
   letter-spacing: calc(var(--u) * 44 * var(--spacing));
 }
 
 .date-text[data-font="modern"] > b {
-  font-family: "Muelle Date Text", system-ui;
+  font-family: "ORANGE Date Text", system-ui;
 }
 
 .date-text[data-font="file"] > b {
-  font-family: "Muelle Date Own", "Muelle Date Text", system-ui;
+  font-family: "ORANGE Date Own", "ORANGE Date Text", system-ui;
 }
 
 .date-text > span {
@@ -4104,18 +4104,18 @@ input.tint-swatch::-webkit-color-swatch {
   border-radius: 6px;
   background: linear-gradient(150deg, #2b3140, #14161c);
   color: #fff;
-  font-family: "Muelle Date Text", system-ui;
+  font-family: "ORANGE Date Text", system-ui;
   font-size: 21px;
   letter-spacing: 0.16em;
   text-indent: 0.16em;
 }
 
 .date-font[data-font="futuristic"] {
-  font-family: "Muelle Date Display", system-ui;
+  font-family: "ORANGE Date Display", system-ui;
 }
 
 .date-font[data-font="file"] {
-  font-family: "Muelle Date Own", system-ui;
+  font-family: "ORANGE Date Own", system-ui;
 }
 
 .date-font[data-font="none"] {

@@ -12,7 +12,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use muelle_shell::jumplist::{self, Group};
+use orange_shell::jumplist::{self, Group};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoUninitialize};
 
 /// The pointer rests this long on an icon before its list is read ahead, so
@@ -115,7 +115,7 @@ impl JumpLists {
             let fresh = is_fresh(&state, id);
             if fresh || left.is_zero() {
                 if !fresh {
-                    muelle_shell::log::line(&format!(
+                    orange_shell::log::line(&format!(
                         "lista de accesos de `{id}`: no llegó en {} ms; el menú se abre sin esperarla",
                         wait.as_millis()
                     ));
@@ -158,18 +158,18 @@ impl JumpLists {
         });
         if state.worker == 0 || stuck.is_some() {
             if let Some(app) = stuck {
-                muelle_shell::log::line(&format!(
+                orange_shell::log::line(&format!(
                     "lista de accesos de `{app}`: Windows no responde; se sigue sin ella"
                 ));
             }
             state.worker += 1;
             let (shared, worker) = (Arc::clone(&self.0), state.worker);
             if let Err(error) = thread::Builder::new()
-                .name("muelle-jump-lists".into())
+                .name("orange-jump-lists".into())
                 .spawn(move || work(&shared, worker))
             {
                 state.worker = 0;
-                muelle_shell::log::line(&format!("listas de accesos: {error}"));
+                orange_shell::log::line(&format!("listas de accesos: {error}"));
             }
         }
         self.0.changed.notify_all();
@@ -245,7 +245,7 @@ mod tests {
         mpsc::channel,
     };
 
-    use muelle_shell::jumplist::Section;
+    use orange_shell::jumplist::Section;
 
     use super::*;
 

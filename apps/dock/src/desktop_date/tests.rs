@@ -93,7 +93,7 @@ mod native {
             return Ok(());
         };
         let mut settings = DesktopDate::default();
-        if let Ok(file) = std::env::var("MUELLE_DATE_FONT") {
+        if let Ok(file) = std::env::var("ORANGE_DATE_FONT") {
             (settings.font, settings.font_file) = (DateFont::File, Some(file));
         }
         let place = DesktopDatePlace::default();

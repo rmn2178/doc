@@ -203,7 +203,7 @@ fn labels_follow_the_first_letter_instead_of_the_ui_locale() {
         assert!(text_reads_rtl(text), "{text}");
     }
     for text in [
-        "Muelle",
+        "ORANGE",
         "Claude Code (العربية)",
         "繁體中文",
         "हिन्दी",

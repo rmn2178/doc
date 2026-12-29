@@ -197,7 +197,7 @@ impl App {
                 if self.companion.on_bar {
                     self.companion.on_bar = false;
                     self.companion.entrance = Entrance::Arrive;
-                    muelle_shell::log::line(&format!("mascota en la barra superior: {error:#}"));
+                    orange_shell::log::line(&format!("mascota en la barra superior: {error:#}"));
                     return self.sync_companion();
                 }
                 self.companion_failed(&error);
@@ -329,7 +329,7 @@ impl App {
         self.suspend_companion();
         // Never retry a broken graphics/window resource on each render frame.
         self.companion.retry_after = Some(Instant::now() + Duration::from_secs(60));
-        muelle_shell::log::line(&format!("mascota permanente: {error:#}"));
+        orange_shell::log::line(&format!("mascota permanente: {error:#}"));
     }
 
     pub(super) fn companion_tick(&mut self) -> anyhow::Result<()> {
@@ -388,7 +388,7 @@ impl App {
             let scale = view.scale();
             if let Err(error) = self.open_postcard(spot, scale) {
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("abrir la postal: {error:#}"));
+                orange_shell::log::line(&format!("abrir la postal: {error:#}"));
             }
             return None;
         }
@@ -471,7 +471,7 @@ impl App {
 }
 
 pub(super) fn companion_motion() -> bool {
-    muelle_shell::system::animations_enabled() && !muelle_shell::system::energy_saver_on()
+    orange_shell::system::animations_enabled() && !orange_shell::system::energy_saver_on()
 }
 
 #[cfg(test)]

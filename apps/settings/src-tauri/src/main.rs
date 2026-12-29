@@ -1,4 +1,4 @@
-//! Muelle settings: a separate process that exists only while its window is
+//! ORANGE settings: a separate process that exists only while its window is
 //! open. It edits the configuration file and tells the dock to reload it.
 //!
 //! With `--update` it opens no window: the dock starts it that way once a
@@ -21,26 +21,26 @@ mod weather_locality;
 
 use std::{env, io, path::PathBuf, process::Command, sync::Mutex, time::Duration};
 
-use muelle_config::Config;
-use muelle_shell::{autostart, dock_link, launcher};
+use orange_config::Config;
+use orange_shell::{autostart, dock_link, launcher};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindowBuilder};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 /// The dock is installed next to this app.
 fn dock_exe() -> io::Result<PathBuf> {
-    Ok(env::current_exe()?.with_file_name("muelle.exe"))
+    Ok(env::current_exe()?.with_file_name("orange.exe"))
 }
 
 #[tauri::command]
 fn get_config() -> Config {
-    muelle_config::load(&muelle_config::default_path())
+    orange_config::load(&orange_config::default_path())
         .ok()
         .flatten()
         .unwrap_or_default()
 }
 
-/// Writes a front-end failure to `muelle.log`, so problems the window
+/// Writes a front-end failure to `orange.log`, so problems the window
 /// recovers from quietly still leave a trace for bug reports. Input is
 /// trimmed and kept to one line: the log must not grow from a runaway caller.
 #[tauri::command]
@@ -51,14 +51,14 @@ fn log_frontend_error(context: String, message: String) {
             .take(limit)
             .collect()
     };
-    muelle_shell::log::line(&format!(
+    orange_shell::log::line(&format!(
         "settings: {}: {}",
         one_line(&context, 80),
         one_line(&message, 400)
     ));
 }
 
-/// The defaults live in `muelle-config`; the window asks for them to reset.
+/// The defaults live in `orange-config`; the window asks for them to reset.
 #[tauri::command]
 fn default_config() -> Config {
     Config::default()
@@ -72,9 +72,9 @@ async fn set_config(
     tauri::async_runtime::spawn_blocking(move || {
         let preview_mascot =
             preview_mascot.unwrap_or(false) && patch.contains_key("mascotCharacter");
-        let config = muelle_config::update_preferences(&muelle_config::default_path(), patch)
+        let config = orange_config::update_preferences(&orange_config::default_path(), patch)
             .map_err(|error| {
-                muelle_shell::log::line(&format!("guardar ajustes: {error}"));
+                orange_shell::log::line(&format!("guardar ajustes: {error}"));
                 error.to_string()
             })?;
         dock_link::notify_config_changed_with_preview(preview_mascot);
@@ -105,8 +105,8 @@ struct DisplayChoice {
 #[tauri::command]
 async fn windows_preferences() -> Result<WindowsPreferences, String> {
     tauri::async_runtime::spawn_blocking(|| WindowsPreferences {
-        animations: muelle_shell::system::animations_enabled(),
-        displays: muelle_shell::system::displays::connected()
+        animations: orange_shell::system::animations_enabled(),
+        displays: orange_shell::system::displays::connected()
             .into_iter()
             .map(|display| DisplayChoice {
                 id: display.id,
@@ -125,7 +125,7 @@ async fn windows_preferences() -> Result<WindowsPreferences, String> {
 /// Windows 11, "Show animations in Windows" on Windows 10.
 #[tauri::command]
 fn open_animation_settings() -> Result<(), String> {
-    let page = if muelle_shell::system::is_windows_11() {
+    let page = if orange_shell::system::is_windows_11() {
         "ms-settings:easeofaccess-visualeffects"
     } else {
         "ms-settings:easeofaccess-display"
@@ -146,7 +146,7 @@ async fn pick_folder(
         .map(|hwnd| hwnd.0 as isize)
         .unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
-        muelle_shell::folder::pick(owner, current.as_deref())
+        orange_shell::folder::pick(owner, current.as_deref())
     })
     .await
     .map_err(|error| error.to_string())
@@ -166,7 +166,7 @@ async fn pick_clock_target(
         .map(|hwnd| hwnd.0 as isize)
         .unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
-        muelle_shell::folder::pick_file(owner, current.as_deref(), &apps, &all)
+        orange_shell::folder::pick_file(owner, current.as_deref(), &apps, &all)
     })
     .await
     .map_err(|error| error.to_string())
@@ -178,7 +178,7 @@ async fn get_autostart() -> Result<bool, String> {
     tauri::async_runtime::spawn_blocking(move || {
         Ok(
             autostart::enabled_for(&dock.to_string_lossy()).unwrap_or_else(|error| {
-                muelle_shell::log::line(&format!(
+                orange_shell::log::line(&format!(
                     "no se pudo consultar el inicio automático: {error}"
                 ));
                 // The cached choice still lets Settings open if the scheduler
@@ -242,7 +242,7 @@ struct Progress {
     total: Option<u64>,
 }
 
-const RELEASES: &str = "https://github.com/crafter-station/Muelle/releases/";
+const RELEASES: &str = "https://github.com/rmn2178/doc/releases/";
 
 /// The update manifest is not signed (only the installer is), so the only
 /// link it may open is a release page of this repository.
@@ -262,7 +262,7 @@ fn open_release_notes(url: String) -> Result<(), String> {
 #[tauri::command]
 async fn open_repository() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
-        launcher::open("https://github.com/crafter-station/Muelle")
+        launcher::open("https://github.com/rmn2178/doc")
             .map_err(|error| error.to_string())
     })
     .await
@@ -274,7 +274,7 @@ async fn open_repository() -> Result<(), String> {
 async fn wallpaper_preview(window: tauri::WebviewWindow) -> Option<String> {
     let hwnd = window.hwnd().ok()?.0 as isize;
     tauri::async_runtime::spawn_blocking(move || {
-        data_uri(muelle_shell::imagery::wallpaper_preview(hwnd)?)
+        data_uri(orange_shell::imagery::wallpaper_preview(hwnd)?)
     })
     .await
     .ok()
@@ -282,7 +282,7 @@ async fn wallpaper_preview(window: tauri::WebviewWindow) -> Option<String> {
 }
 
 /// A picture as a data URI, which the window may show.
-fn data_uri(image: muelle_shell::icons::IconImage) -> Option<String> {
+fn data_uri(image: orange_shell::icons::IconImage) -> Option<String> {
     use base64::Engine;
     Some(format!(
         "data:image/png;base64,{}",
@@ -290,7 +290,7 @@ fn data_uri(image: muelle_shell::icons::IconImage) -> Option<String> {
     ))
 }
 
-fn png(image: muelle_shell::icons::IconImage) -> Option<Vec<u8>> {
+fn png(image: orange_shell::icons::IconImage) -> Option<Vec<u8>> {
     let mut rgba = image.bgra;
     for pixel in rgba.as_chunks_mut::<4>().0 {
         // The pixels are premultiplied; PNG keeps straight color and alpha.
@@ -327,10 +327,10 @@ async fn pick_menu_icon(
         .map(|hwnd| hwnd.0 as isize)
         .unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
-        let Some(picked) = muelle_shell::folder::pick_image(owner, &images) else {
+        let Some(picked) = orange_shell::folder::pick_image(owner, &images) else {
             return Ok(None);
         };
-        muelle_shell::menu_icon::import(
+        orange_shell::menu_icon::import(
             std::path::Path::new(&picked),
             current.as_deref().map(std::path::Path::new),
         )
@@ -345,7 +345,7 @@ async fn pick_menu_icon(
 #[tauri::command]
 async fn menu_icon_preview(path: String) -> Option<String> {
     tauri::async_runtime::spawn_blocking(move || {
-        data_uri(muelle_shell::menu_icon::load(std::path::Path::new(&path), 64).ok()?)
+        data_uri(orange_shell::menu_icon::load(std::path::Path::new(&path), 64).ok()?)
     })
     .await
     .ok()
@@ -403,7 +403,7 @@ async fn update_in_background(app: AppHandle) {
     if let Some(update) = found.filter(|_| !window_opened())
         && let Err(error) = update.download_and_install(|_, _| {}, || {}).await
     {
-        eprintln!("muelle-settings: actualización: {error}");
+        eprintln!("orange-settings: actualización: {error}");
     }
     if !window_opened() {
         app.exit(0);
@@ -428,7 +428,7 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             search::install_shortcut_capture(&window);
             if let Some((x, y)) = point
                 && let Some(monitor) =
-                    muelle_shell::system::monitor_at(windows::Win32::Foundation::POINT { x, y })
+                    orange_shell::system::monitor_at(windows::Win32::Foundation::POINT { x, y })
             {
                 // Move while hidden; querying again accommodates a DPI change.
                 for _ in 0..2 {
@@ -439,7 +439,7 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
                         let y = monitor.work_top + ((height - size.height as i32) / 2).max(0);
                         if let Err(error) = window.set_position(tauri::PhysicalPosition::new(x, y))
                         {
-                            muelle_shell::log::line(&format!("settings: colocar ventana: {error}"));
+                            orange_shell::log::line(&format!("settings: colocar ventana: {error}"));
                             break;
                         }
                     }
@@ -449,7 +449,7 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             let _ = window.set_focus();
         }
         Err(error) => {
-            muelle_shell::log::line(&format!("settings: create window: {error}"));
+            orange_shell::log::line(&format!("settings: create window: {error}"));
             if app.get_webview_window("main").is_none() {
                 app.exit(1);
             }
@@ -488,14 +488,14 @@ fn handle_launch(app: &AppHandle, args: &[String]) {
 }
 
 fn main() {
-    muelle_config::migrate_legacy_folder();
+    orange_config::migrate_legacy_folder();
     let background = env::args().any(|arg| arg == UPDATE_ARG);
     // The Start menu entry opens this app: it also brings back a dock the user quit.
     if !background
         && !dock_link::is_running()
         && let Err(error) = dock_exe().and_then(|dock| Command::new(dock).spawn())
     {
-        eprintln!("muelle-settings: no se pudo abrir el dock: {error}");
+        eprintln!("orange-settings: no se pudo abrir el dock: {error}");
     }
     let result = tauri::Builder::default()
         // First, so a second launch exits before doing anything else.
@@ -508,7 +508,7 @@ fn main() {
                 let dispatch = app.clone();
                 if let Err(error) = dispatch.run_on_main_thread(move || handle_launch(&app, &args))
                 {
-                    muelle_shell::log::line(&format!("settings: dispatch: {error}"));
+                    orange_shell::log::line(&format!("settings: dispatch: {error}"));
                 }
             });
         }))
@@ -587,7 +587,7 @@ fn main() {
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {
-        eprintln!("muelle-settings: {error}");
+        eprintln!("orange-settings: {error}");
     }
 }
 

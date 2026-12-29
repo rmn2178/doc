@@ -8,9 +8,9 @@
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use muelle_config::DockWidget;
-use muelle_core::frame::DockEdge;
-use muelle_shell::{
+use orange_config::DockWidget;
+use orange_core::frame::DockEdge;
+use orange_shell::{
     accessories::Kind,
     app_badges::has_unread_toasts,
     launcher,
@@ -97,7 +97,7 @@ impl App {
             // The run of cards changes length; a drag holds it as it was.
             self.clock.drag = None;
             if let Err(error) = self.refresh_dock() {
-                muelle_shell::log::line(&format!("tarjeta de estado del dock: {error:#}"));
+                orange_shell::log::line(&format!("tarjeta de estado del dock: {error:#}"));
             }
         } else {
             self.sync_dock_status();
@@ -137,7 +137,7 @@ impl App {
                 status::watch_search_settings(hwnd, STATUS_REGISTRY_CHANGED);
             self.dock_status.bluetooth = bluetooth::Monitor::new(hwnd, STATUS_BLUETOOTH_CHANGED)
                 .inspect_err(|error| {
-                    muelle_shell::log::line(&format!("estado del dock (bluetooth): {error:#}"));
+                    orange_shell::log::line(&format!("estado del dock (bluetooth): {error:#}"));
                 })
                 .ok();
             self.refresh_dock_status_snapshot();
@@ -159,7 +159,7 @@ impl App {
         let toasts = self
             .app_badges
             .as_ref()
-            .map_or_else(Default::default, muelle_shell::app_badges::Watch::toasts);
+            .map_or_else(Default::default, orange_shell::app_badges::Watch::toasts);
         if toasts.count == 0 {
             self.dock_status.notifications_seen = 0;
         }
@@ -308,7 +308,7 @@ impl App {
         if let Some(popup) = &mut self.dock_status.volume_popup
             && let Err(error) = popup.update_context(&self.gfx, context)
         {
-            muelle_shell::log::line(&format!("popup volumen del dock: {error:#}"));
+            orange_shell::log::line(&format!("popup volumen del dock: {error:#}"));
             self.dock_status.volume_popup = None;
         }
     }
@@ -342,7 +342,7 @@ impl App {
             revision: self.dock_status.revision,
             language: strings::language(),
             temperature_unit: self.config.weather_temperature_unit,
-            style: muelle_config::WeatherStyle::Glass,
+            style: orange_config::WeatherStyle::Glass,
         };
         if key.visible_bounds().is_none() {
             self.suspend_dock_status();
@@ -355,7 +355,7 @@ impl App {
             if let Err(error) = card.reposition(key) {
                 self.suspend_dock_status();
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("posición tarjeta de estado: {error:#}"));
+                orange_shell::log::line(&format!("posición tarjeta de estado: {error:#}"));
             }
         } else {
             let face = StatusFace::new(&self.dock_status.snapshot);
@@ -368,7 +368,7 @@ impl App {
             if let Err(error) = result {
                 self.suspend_dock_status();
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("tarjeta de estado del dock: {error:#}"));
+                orange_shell::log::line(&format!("tarjeta de estado del dock: {error:#}"));
                 return;
             }
             self.queue_weather_graphics_trim();
@@ -496,7 +496,7 @@ impl App {
             }
             Err(error) => {
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("abrir volumen del dock: {error:#}"));
+                orange_shell::log::line(&format!("abrir volumen del dock: {error:#}"));
             }
         }
         Ok(())
@@ -751,8 +751,8 @@ impl App {
                 point,
             }),
             CMD_HIDE => {
-                muelle_config::update_preferences(
-                    &muelle_config::default_path(),
+                orange_config::update_preferences(
+                    &orange_config::default_path(),
                     serde_json::Map::from_iter([("dockStatus".to_owned(), false.into())]),
                 )?;
                 self.config.dock_status = false;

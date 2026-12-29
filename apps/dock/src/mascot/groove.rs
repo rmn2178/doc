@@ -259,7 +259,7 @@ fn nod(kind: Kind) -> Vec<Key> {
 /// with the light across it, side by side, `cell` pixels a cell. It is
 /// `LIFT` cells taller than the sprite, at whose top it starts.
 #[cfg(test)]
-pub(super) fn preview_strip(character: Character, cell: u32) -> muelle_shell::icons::IconImage {
+pub(super) fn preview_strip(character: Character, cell: u32) -> orange_shell::icons::IconImage {
     let rest = prop_grid(character, false);
     let glint = prop_grid(character, true);
     let joined: Vec<Vec<u8>> = rest
@@ -654,8 +654,8 @@ mod tests {
     #[test]
     #[ignore = "Explicitly writes the act's frames for a preview GIF, without windows or input"]
     fn export_groove_animation() -> Result<()> {
-        let output = std::env::var_os("MUELLE_MASCOT_EXPORT")
-            .ok_or_else(|| anyhow::anyhow!("set MUELLE_MASCOT_EXPORT to an output folder"))?;
+        let output = std::env::var_os("ORANGE_MASCOT_EXPORT")
+            .ok_or_else(|| anyhow::anyhow!("set ORANGE_MASCOT_EXPORT to an output folder"))?;
         let frames = std::path::Path::new(&output).join("frames");
         std::fs::create_dir_all(&frames)?;
         let cell = 4;
@@ -695,7 +695,7 @@ mod tests {
                 let angle = sample(tilt, t).to_radians();
                 let (sin, cos) = angle.sin_cos();
                 let (pivot_x, pivot_y) = ((i as u32 * tile_w + tile_w / 2) as f32, floor as f32);
-                let pixel = |image: &muelle_shell::icons::IconImage, x: f32, y: f32| {
+                let pixel = |image: &orange_shell::icons::IconImage, x: f32, y: f32| {
                     if x < 0.0 || y < 0.0 || x >= image.width as f32 || y >= image.height as f32 {
                         return None;
                     }
@@ -744,8 +744,8 @@ mod tests {
     #[test]
     #[ignore = "Explicitly writes a contact sheet of every character in style, without windows or input"]
     fn export_groove_contact_sheet() -> Result<()> {
-        let output = std::env::var_os("MUELLE_MASCOT_EXPORT")
-            .ok_or_else(|| anyhow::anyhow!("set MUELLE_MASCOT_EXPORT to an output folder"))?;
+        let output = std::env::var_os("ORANGE_MASCOT_EXPORT")
+            .ok_or_else(|| anyhow::anyhow!("set ORANGE_MASCOT_EXPORT to an output folder"))?;
         let cell = 8;
         let (tile_w, tile_h) = (28 * cell, (32 + LIFT as u32) * cell);
         let (width, height) = (tile_w * CHARACTERS.len() as u32, tile_h * 2);
@@ -754,7 +754,7 @@ mod tests {
             for (j, glint) in [false, true].into_iter().enumerate() {
                 let body = pose_image(character, face(character), false, cell);
                 let prop = paint(&prop_grid(character, glint), cell);
-                let mut blit = |image: &muelle_shell::icons::IconImage, top: u32| {
+                let mut blit = |image: &orange_shell::icons::IconImage, top: u32| {
                     for y in 0..image.height {
                         for x in 0..image.width {
                             let from = ((y * image.width + x) * 4) as usize;

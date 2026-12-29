@@ -2,7 +2,7 @@
 //! to as small cards and the rest still to come. A click on a card opens it.
 
 use anyhow::Result;
-use muelle_shell::icons::IconImage;
+use orange_shell::icons::IconImage;
 use windows::{
     UI::{Color, Composition::ContainerVisual},
     Win32::Foundation::{HWND, RECT},

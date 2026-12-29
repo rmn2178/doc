@@ -8,8 +8,8 @@
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use muelle_config::MascotCharacter;
-use muelle_shell::icons::IconImage;
+use orange_config::MascotCharacter;
+use orange_shell::icons::IconImage;
 use windows::{
     Foundation::TimeSpan,
     UI::{

@@ -4,7 +4,7 @@
 
 use std::time::{Duration, Instant};
 
-use muelle_config::Language;
+use orange_config::Language;
 
 const MINUTE: Duration = Duration::from_secs(60);
 

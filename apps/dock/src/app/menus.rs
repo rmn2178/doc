@@ -3,9 +3,9 @@
 use std::{sync::atomic::Ordering, thread};
 
 use anyhow::Result;
-use muelle_config::{DockPosition, FolderSort, FolderView};
-use muelle_core::{layout::Rect, magnify::magnify};
-use muelle_shell::{end_task::PreparedEndTask, folder, jumplist, launcher, tracker};
+use orange_config::{DockPosition, FolderSort, FolderView};
+use orange_core::{layout::Rect, magnify::magnify};
+use orange_shell::{end_task::PreparedEndTask, folder, jumplist, launcher, tracker};
 use windows::Win32::Foundation::{HWND, POINT};
 
 use crate::{
@@ -38,7 +38,7 @@ pub(super) fn run_outside(outside: Outside) {
     let submit = |action| {
         let result = shell_work::dispatch(action);
         if let Err(error) = result {
-            eprintln!("muelle: operación no iniciada: {error:#}");
+            eprintln!("orange: operación no iniciada: {error:#}");
             shell_work::notify_not_started();
         }
     };
@@ -78,7 +78,7 @@ pub(super) fn run_outside(outside: Outside) {
             look,
             placement,
         } => {
-            use muelle_shell::keyboard;
+            use orange_shell::keyboard;
             let context = keyboard::Context::current();
             let layouts = keyboard::layouts(strings::text().keyboard);
             const SETTINGS: u32 = u32::MAX;
@@ -154,7 +154,7 @@ pub(super) fn run_outside(outside: Outside) {
                     .and_then(|index| choices.get(index as usize)),
             ) && let Err(error) = context.choose(layout, mode)
             {
-                muelle_shell::log::line(&format!("cambiar teclado: {error}"));
+                orange_shell::log::line(&format!("cambiar teclado: {error}"));
                 shell_work::notify_not_started();
             }
             menu_bar_refresh();
@@ -212,10 +212,10 @@ pub(super) fn run_outside(outside: Outside) {
             // Captured kernel handles are Send; no HWND or PID is resolved
             // again after the menu. Never wait on an unresponsive UI thread.
             let started = thread::Builder::new()
-                .name("muelle-end-task".into())
+                .name("orange-end-task".into())
                 .spawn(move || {
                     if let Err(error) = target.terminate() {
-                        muelle_shell::log::line(&format!("finalizar tarea: {error}"));
+                        orange_shell::log::line(&format!("finalizar tarea: {error}"));
                         shell_work::notify_end_task_failed();
                     }
                 });
@@ -293,7 +293,7 @@ pub(super) fn run_outside(outside: Outside) {
                 app.after_menu()?;
                 match chosen {
                     Some(color) => {
-                        app.set_icon_plate(&id, Some(muelle_config::IconPlate::Color(color)))
+                        app.set_icon_plate(&id, Some(orange_config::IconPlate::Color(color)))
                     }
                     None => Ok(()),
                 }
@@ -301,7 +301,7 @@ pub(super) fn run_outside(outside: Outside) {
         }
         Outside::DragFile(path) => {
             if let Err(error) = folder::drag_file(&path) {
-                muelle_shell::log::line(&format!("arrastrar archivo `{path}`: {error}"));
+                orange_shell::log::line(&format!("arrastrar archivo `{path}`: {error}"));
             }
         }
     }
@@ -328,7 +328,7 @@ impl App {
             IslandSection::Usage => "aiUsage",
         };
         let patch = serde_json::Map::from_iter([(key.to_owned(), serde_json::Value::Bool(false))]);
-        let saved = muelle_config::update_preferences(&muelle_config::default_path(), patch)?;
+        let saved = orange_config::update_preferences(&orange_config::default_path(), patch)?;
         self.apply_saved_config(saved)
     }
 
@@ -392,7 +392,7 @@ impl App {
         if !self.config.start_on_pointer_display || self.config.search.launchpad() {
             self.win_key = None;
         } else if self.win_key.is_none() {
-            self.win_key = muelle_shell::winkey::WinKey::watch(self.input, super::START_FROM_KEY);
+            self.win_key = orange_shell::winkey::WinKey::watch(self.input, super::START_FROM_KEY);
         }
     }
 
@@ -418,7 +418,7 @@ impl App {
         {
             return Some(anchor);
         }
-        let monitor = muelle_shell::system::monitor_at(point)?;
+        let monitor = orange_shell::system::monitor_at(point)?;
         // The one auto-hiding dock comes out with Start on its display (see
         // `start_shown`): Start goes over where its Start icon will be.
         if self.config.dock_monitor.is_none()
@@ -454,7 +454,7 @@ impl App {
             if let Some(id) = &entry.id
                 && let Some(hwnd) = window_of(id)
             {
-                muelle_shell::tracker::request_close_window(hwnd);
+                orange_shell::tracker::request_close_window(hwnd);
             }
             return Ok(None);
         }
@@ -709,7 +709,7 @@ impl App {
                 start_menu_items(
                     &mut items,
                     t,
-                    muelle_shell::system::battery().is_some(),
+                    orange_shell::system::battery().is_some(),
                     has_windows_terminal(),
                 );
             }
@@ -892,7 +892,7 @@ impl App {
             }
             CMD_CLOSE_WINDOW => {
                 if let Some(hwnd) = window_of(&id) {
-                    muelle_shell::tracker::request_close_window(hwnd);
+                    orange_shell::tracker::request_close_window(hwnd);
                 }
                 None
             }
@@ -901,7 +901,7 @@ impl App {
                 point,
             }),
             CMD_HIDE_FIXED => {
-                let saved = hide_fixed_item(&muelle_config::default_path(), role)?;
+                let saved = hide_fixed_item(&orange_config::default_path(), role)?;
                 self.config.show_start = saved.show_start;
                 self.config.show_downloads = saved.show_downloads;
                 self.config.show_trash = saved.show_trash;
@@ -1024,7 +1024,7 @@ fn has_windows_terminal() -> bool {
 
 /// Selected Win+X system items shown under the Start icon's right-click menu
 /// (issue #285), excluding Task Manager, Settings, File Explorer, Search, and
-/// power options that already live elsewhere in Muelle.
+/// power options that already live elsewhere in ORANGE.
 fn start_menu_items(
     items: &mut Vec<MenuItem>,
     t: &strings::Strings,
@@ -1113,7 +1113,7 @@ mod tests {
 
     #[test]
     fn start_menu_items_match_requested_winx_subset() {
-        strings::set_language(muelle_config::Language::En);
+        strings::set_language(orange_config::Language::En);
         let t = strings::text();
 
         let mut laptop_terminal = vec![MenuItem::action(CMD_OPEN, t.open)];

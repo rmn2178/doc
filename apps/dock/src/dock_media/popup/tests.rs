@@ -1,6 +1,6 @@
 use super::Layout;
-use muelle_config::PlayerStyle;
-use muelle_core::frame::DockEdge;
+use orange_config::PlayerStyle;
+use orange_core::frame::DockEdge;
 use windows::Win32::Foundation::RECT;
 
 #[test]

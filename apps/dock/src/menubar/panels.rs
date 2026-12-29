@@ -2,7 +2,7 @@
 //! the progress bar.
 
 use anyhow::Result;
-use muelle_shell::status::Volume;
+use orange_shell::status::Volume;
 use std::time::Instant;
 use windows::{
     UI::Composition::{CompositionSurfaceBrush, SpriteVisual, VisualCollection},
@@ -50,7 +50,7 @@ pub(crate) struct PlayerCanvas<'a> {
     pub(crate) volume: Option<Volume>,
     pub(crate) library: &'a media::LibrarySnapshot,
     pub(crate) library_open: bool,
-    pub(crate) library_search: &'a muelle_search::textfield::TextField,
+    pub(crate) library_search: &'a orange_search::textfield::TextField,
     pub(crate) library_search_focused: bool,
     pub(crate) library_selected: Option<usize>,
     pub(crate) player_height: f32,
@@ -358,7 +358,7 @@ impl MenuBar {
         capsule_height: f32,
     ) -> Result<()> {
         let empty_library = media::LibrarySnapshot::default();
-        let empty_search = muelle_search::textfield::TextField::default();
+        let empty_search = orange_search::textfield::TextField::default();
         let mut canvas = PlayerCanvas {
             island_hits: &mut self.island_hits,
             library_list_hit: &mut self.library_list_hit,

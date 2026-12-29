@@ -44,7 +44,7 @@ fn games_from_launcher_libraries_are_left_out() {
     }
 }
 
-const CHILD: &str = "MUELLE_HOOK_CHILD";
+const CHILD: &str = "ORANGE_HOOK_CHILD";
 static NOTICES: Mutex<Vec<isize>> = Mutex::new(Vec::new());
 
 unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
@@ -67,7 +67,7 @@ fn window(class: PCWSTR) -> isize {
         CreateWindowExW(
             Default::default(),
             class,
-            w!("Muelle hook test"),
+            w!("ORANGE hook test"),
             WS_POPUP | WS_VISIBLE,
             0,
             0,
@@ -135,22 +135,22 @@ fn spawn(program: &Path) -> (Child, isize) {
     (child, hwnd)
 }
 
-/// Needs `cargo build -p muelle-hook` first, and a desktop without a running
+/// Needs `cargo build -p orange-hook` first, and a desktop without a running
 /// dock, whose window the hook would find instead.
 #[test]
 #[ignore = "opens windows and hooks them"]
 fn native_hook_reaches_apps_and_never_games() {
     if std::env::var_os(CHILD).is_some() {
-        println!("hwnd={}", window(w!("MuelleHookTestChild")));
+        println!("hwnd={}", window(w!("ORANGEHookTestChild")));
         pump(Duration::from_secs(20));
         return;
     }
     let exe = std::env::current_exe().unwrap();
     let dll = exe.ancestors().nth(2).unwrap().join(DLL);
-    assert!(dll.is_file(), "build muelle-hook first");
-    window(w!("MuelleWindow"));
+    assert!(dll.is_file(), "build orange-hook first");
+    window(w!("ORANGEWindow"));
 
-    let root = std::env::temp_dir().join(format!("muelle-hook-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("orange-hook-{}", std::process::id()));
     let game_exe = root.join("Riot Games").join("game.exe");
     std::fs::create_dir_all(game_exe.parent().unwrap()).unwrap();
     std::fs::copy(&exe, &game_exe).unwrap();

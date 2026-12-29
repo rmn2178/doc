@@ -1,6 +1,6 @@
 //! A fixed, non-magnifying item at the end of the Dock, inside its glass.
-use muelle_config::DockWidget;
-use muelle_core::{
+use orange_config::DockWidget;
+use orange_core::{
     frame::{DockEdge, Frame},
     layout::{ItemKind, Layout, Metrics, Rect},
 };
@@ -236,7 +236,7 @@ pub fn place_card(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use muelle_core::{
+    use orange_core::{
         layout::{ItemKind, layout},
         magnify::{Magnifier, magnify},
     };

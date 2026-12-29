@@ -200,7 +200,7 @@ impl ShelfPopup {
     /// `dropping`: opened by files dragged over the card. It then leaves the
     /// keyboard with the app they come from.
     pub fn open(gfx: &Gfx, context: Context, shelf: Snapshot, dropping: bool) -> Result<Self> {
-        let popup = Popup::new(gfx, w!("MuelleDockShelf"), w!("Muelle"), Some(procedure))?;
+        let popup = Popup::new(gfx, w!("ORANGEDockShelf"), w!("ORANGE"), Some(procedure))?;
         let mut shown = Self {
             _zone: DropZone::new(popup.hwnd()),
             popup,

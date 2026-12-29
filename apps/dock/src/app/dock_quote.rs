@@ -3,7 +3,7 @@
 //! and only while a card shows.
 
 use anyhow::Result;
-use muelle_config::{DockWidget, QuoteChange};
+use orange_config::{DockWidget, QuoteChange};
 use windows::Win32::{
     Foundation::{HWND, POINT},
     UI::WindowsAndMessaging::{KillTimer, SetTimer},
@@ -128,7 +128,7 @@ impl App {
                     revision: self.dock_quote.revision,
                     language: strings::language(),
                     temperature_unit: self.config.weather_temperature_unit,
-                    style: muelle_config::WeatherStyle::Glass,
+                    style: orange_config::WeatherStyle::Glass,
                 })
             })
             .filter(|key| key.visible_bounds().is_some());
@@ -150,7 +150,7 @@ impl App {
         if let Err(error) = result {
             self.suspend_dock_quote();
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("tarjeta de la frase: {error:#}"));
+            orange_shell::log::line(&format!("tarjeta de la frase: {error:#}"));
             return;
         }
         if !moved {
@@ -246,8 +246,8 @@ impl App {
                 }));
             }
             HIDE => {
-                muelle_config::update_preferences(
-                    &muelle_config::default_path(),
+                orange_config::update_preferences(
+                    &orange_config::default_path(),
                     serde_json::Map::from_iter([("dockQuote".to_owned(), false.into())]),
                 )?;
                 self.config.dock_quote = false;
@@ -272,7 +272,7 @@ impl App {
         }
         self.sync_dock_quote();
         let patch = serde_json::Map::from_iter([("quoteOffset".to_owned(), offset.into())]);
-        muelle_config::update_preferences(&muelle_config::default_path(), patch)?;
+        orange_config::update_preferences(&orange_config::default_path(), patch)?;
         Ok(())
     }
 }
@@ -283,10 +283,10 @@ mod tests {
 
     #[test]
     fn the_quote_that_shows_is_checked_and_editing_comes_last() {
-        let items = menu_items(&Quotes::new(&muelle_config::Config {
+        let items = menu_items(&Quotes::new(&orange_config::Config {
             quotes: vec!["Rest & go".into(), "Small steps".into()],
             quote_offset: 1,
-            ..muelle_config::Config::default()
+            ..orange_config::Config::default()
         }));
         let commands: Vec<_> = items
             .iter()

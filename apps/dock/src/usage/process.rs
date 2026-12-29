@@ -27,7 +27,7 @@ use windows::{
     core::Owned,
 };
 
-use muelle_shell::worker_job::WorkerJob;
+use orange_shell::worker_job::WorkerJob;
 
 const MAX_OUTPUT_BYTES: u64 = 1024 * 1024;
 type OutputReceiver = mpsc::Receiver<io::Result<Vec<u8>>>;
@@ -100,7 +100,7 @@ fn resume_child(pid: u32) -> Result<()> {
 fn read_output(stdout: impl Read + Send + 'static) -> io::Result<OutputReceiver> {
     let (sender, receiver) = mpsc::channel();
     thread::Builder::new()
-        .name("muelle-usage-stdout".into())
+        .name("orange-usage-stdout".into())
         .spawn(move || {
             let mut bytes = Vec::new();
             let result = stdout.take(MAX_OUTPUT_BYTES + 1).read_to_end(&mut bytes);
@@ -159,14 +159,14 @@ mod tests {
                 "--nocapture",
                 "usage::process::tests::stdout_fixture",
             ])
-            .env("MUELLE_STDOUT_FIXTURE", mode);
+            .env("ORANGE_STDOUT_FIXTURE", mode);
         Ok(command)
     }
 
     #[test]
     #[ignore = "Child process for the stdout deadline tests"]
     fn stdout_fixture() -> Result<()> {
-        match env::var("MUELLE_STDOUT_FIXTURE").as_deref() {
+        match env::var("ORANGE_STDOUT_FIXTURE").as_deref() {
             Ok("hold") => thread::sleep(Duration::from_secs(30)),
             Ok("spawn") => {
                 // Leave the inherited pipe open after this process exits.

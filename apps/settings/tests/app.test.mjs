@@ -293,7 +293,7 @@ function fixture(
           }
           case "read_mascot":
             return {
-              design: args.text.startsWith("muelle:")
+              design: args.text.startsWith("orange:")
                 ? { name: "Linked" }
                 : JSON.parse(args.text),
               art: { src: "data:,", width: 26, height: 19 },
@@ -1876,7 +1876,7 @@ test("the user's own mascot is made before it is chosen, and stays saved when an
 });
 
 test("a mascot chosen on the site is shown before it is used, also with the mascot off", async () => {
-  const link = "muelle://mascot/0b9c1f7e-5a43-4d1c-9f0e-2a6b7c8d9e0f";
+  const link = "orange://mascot/0b9c1f7e-5a43-4d1c-9f0e-2a6b7c8d9e0f";
   const view = fixture(
     "system",
     { mascot: false, mascotCharacter: "cat" },

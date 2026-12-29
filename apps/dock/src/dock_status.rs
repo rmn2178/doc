@@ -10,8 +10,8 @@
 pub mod volume_popup;
 
 use anyhow::Result;
-use muelle_core::frame::DockEdge;
-use muelle_shell::{
+use orange_core::frame::DockEdge;
+use orange_shell::{
     accessories::Kind as Accessory,
     status::{Network, Privacy, TaskbarButtons, Volume},
     system::Battery,

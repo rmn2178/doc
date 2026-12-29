@@ -7,7 +7,7 @@
 use std::{sync::Arc, time::Instant};
 
 use anyhow::Result;
-use muelle_config::DockWidget;
+use orange_config::DockWidget;
 use windows::Win32::{
     Foundation::{HWND, POINT},
     UI::WindowsAndMessaging::{GetCursorPos, KillTimer, SetTimer, WindowFromPoint},
@@ -118,14 +118,14 @@ impl App {
         if let Some(bar) = &mut self.menubar {
             let bar_watch = menu_wants.then(|| self.dock_media.watch.clone()).flatten();
             if let Err(error) = bar.set_media_watch(&self.gfx, bar_watch) {
-                muelle_shell::log::line(&format!("barra superior (multimedia): {error:#}"));
+                orange_shell::log::line(&format!("barra superior (multimedia): {error:#}"));
             }
             if let Err(error) = bar.set_local_music_state(
                 &self.gfx,
                 self.config.menu_bar_local_music,
                 self.config.menu_bar_music_folder.as_deref(),
             ) {
-                muelle_shell::log::line(&format!("barra superior (música local): {error:#}"));
+                orange_shell::log::line(&format!("barra superior (música local): {error:#}"));
             }
         }
     }
@@ -225,7 +225,7 @@ impl App {
             && let Err(error) = bar.media_changed(&self.gfx)
         {
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("barra superior (media): {error:#}"));
+            orange_shell::log::line(&format!("barra superior (media): {error:#}"));
         }
 
         let was_active = self.dock_media_active();
@@ -255,7 +255,7 @@ impl App {
                 && let Err(error) = popup.update_track(&self.gfx, track.clone())
             {
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("popup multimedia del dock: {error:#}"));
+                orange_shell::log::line(&format!("popup multimedia del dock: {error:#}"));
                 self.dock_media.popup = None;
             }
         } else {
@@ -286,7 +286,7 @@ impl App {
                     if let Some(popup) = &mut self.dock_media.popup
                         && let Err(error) = popup.update_context(&self.gfx, context)
                     {
-                        muelle_shell::log::line(&format!("actualizar popup multimedia: {error:#}"));
+                        orange_shell::log::line(&format!("actualizar popup multimedia: {error:#}"));
                         self.dock_media.popup = None;
                     }
                 }
@@ -324,7 +324,7 @@ impl App {
             revision: self.dock_media.revision,
             language: strings::language(),
             temperature_unit: self.config.weather_temperature_unit,
-            style: muelle_config::WeatherStyle::Glass,
+            style: orange_config::WeatherStyle::Glass,
         };
         if key.visible_bounds().is_none() {
             self.suspend_dock_media();
@@ -337,7 +337,7 @@ impl App {
             if let Err(error) = card.reposition(key) {
                 self.suspend_dock_media();
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("posición tarjeta multimedia: {error:#}"));
+                orange_shell::log::line(&format!("posición tarjeta multimedia: {error:#}"));
             }
         } else {
             let face = MediaFace::new(&track);
@@ -350,7 +350,7 @@ impl App {
             if let Err(error) = result {
                 self.suspend_dock_media();
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("tarjeta multimedia del dock: {error:#}"));
+                orange_shell::log::line(&format!("tarjeta multimedia del dock: {error:#}"));
                 return;
             }
             self.dock_media.progress_slot = face.take_progress_slot();
@@ -506,7 +506,7 @@ impl App {
             }
             Err(error) => {
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("abrir popup multimedia del dock: {error:#}"));
+                orange_shell::log::line(&format!("abrir popup multimedia del dock: {error:#}"));
             }
         }
         self.render()
@@ -653,8 +653,8 @@ impl App {
                 point,
             }),
             CMD_HIDE => {
-                muelle_config::update_preferences(
-                    &muelle_config::default_path(),
+                orange_config::update_preferences(
+                    &orange_config::default_path(),
                     serde_json::Map::from_iter([("dockMusic".to_owned(), false.into())]),
                 )?;
                 self.config.dock_music = false;

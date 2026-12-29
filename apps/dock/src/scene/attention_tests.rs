@@ -1,7 +1,7 @@
 //! Badges, indicators, progress bars and the shimmer, on real visuals.
 
 use super::{badges::progress_rect, *};
-use muelle_core::{
+use orange_core::{
     layout::{Metrics, layout},
     magnify::{Magnifier, magnify},
 };
@@ -109,7 +109,7 @@ fn shimmer_state_follows_the_saved_setting() -> Result<()> {
 #[test]
 #[ignore = "Requires Windows desktop composition"]
 fn windows_app_badges_show_counts_and_dots_at_the_icons_corner() -> Result<()> {
-    use muelle_shell::app_badges::Badge;
+    use orange_shell::app_badges::Badge;
     use windows::Win32::System::WinRT::{
         CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT,
         DispatcherQueueOptions,
@@ -302,7 +302,7 @@ fn progress_bars_sit_inside_the_bottom_of_small_magnified_and_high_dpi_icons() {
 
 #[test]
 fn open_app_indicators_keep_clear_of_icons_and_rim_in_compact_and_shrunk_docks() {
-    use muelle_config::DockDensity;
+    use orange_config::DockDensity;
 
     let densities = [
         DockDensity::Compact,
@@ -386,7 +386,7 @@ fn open_app_indicators_keep_clear_of_icons_and_rim_in_compact_and_shrunk_docks()
 #[test]
 #[ignore = "Requires Windows desktop composition"]
 fn progress_bars_keep_their_visual_follow_the_icon_and_go() -> Result<()> {
-    use muelle_shell::taskband::{Progress, ProgressState};
+    use orange_shell::taskband::{Progress, ProgressState};
     use windows::Win32::System::WinRT::{
         CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT,
         DispatcherQueueOptions,

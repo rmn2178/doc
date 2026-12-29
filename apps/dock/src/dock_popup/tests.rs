@@ -1,7 +1,7 @@
 use anyhow::Result;
-use muelle_config::DockWidget;
-use muelle_core::frame::DockEdge;
-use muelle_shell::{
+use orange_config::DockWidget;
+use orange_core::frame::DockEdge;
+use orange_shell::{
     accessories::Kind,
     status::{Network, Privacy, TaskbarButtons, Volume},
     system::Battery,
@@ -98,7 +98,7 @@ fn status(full: bool) -> StatusSnapshot {
 }
 
 /// Builds the shelf and status cards on every kind of Dock, and the popups,
-/// with the real renderer off the screen. With `MUELLE_USAGE_SHOT` set they
+/// with the real renderer off the screen. With `ORANGE_USAGE_SHOT` set they
 /// stay a moment to be captured.
 #[test]
 #[ignore = "native: creates windows"]
@@ -174,7 +174,7 @@ fn native_shelf_status_and_notice_draw_every_layout() -> Result<()> {
                     look: look(light),
                     scale: 1.5,
                     revision: 0,
-                    language: muelle_config::Language::Es,
+                    language: orange_config::Language::Es,
                     temperature_unit: Default::default(),
                     style: Default::default(),
                 };
@@ -210,7 +210,7 @@ fn native_shelf_status_and_notice_draw_every_layout() -> Result<()> {
         Outcome::Close
     ));
     let notice = serde_json::from_value(serde_json::json!({
-        "key": "k", "session": "s", "kind": "Done", "project": "muelle",
+        "key": "k", "session": "s", "kind": "Done", "project": "orange",
         "fingerprint": 0, "window": 0, "created_ms": 0, "expires_ms": 0,
     }))?;
     let below = Context {
@@ -224,7 +224,7 @@ fn native_shelf_status_and_notice_draw_every_layout() -> Result<()> {
     let shown = NoticePopup::open(&gfx, below, notice)?;
     assert!(shown.pressed(1.0, 1.0).is_none());
 
-    if std::env::var_os("MUELLE_USAGE_SHOT").is_some() {
+    if std::env::var_os("ORANGE_USAGE_SHOT").is_some() {
         let until = std::time::Instant::now() + std::time::Duration::from_secs(6);
         while std::time::Instant::now() < until {
             let mut msg = MSG::default();

@@ -13,9 +13,9 @@ use std::{
 };
 
 use anyhow::Result;
-use muelle_config::Config;
-use muelle_core::roster::Roster;
-use muelle_shell::pins::{app_exists, forget_shortcut, pin_of, taskbar_pins_if_readable};
+use orange_config::Config;
+use orange_core::roster::Roster;
+use orange_shell::pins::{app_exists, forget_shortcut, pin_of, taskbar_pins_if_readable};
 use windows::Win32::{
     Foundation::{HWND, LPARAM, WPARAM},
     System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoUninitialize},
@@ -41,7 +41,7 @@ struct Reading {
 }
 
 /// Watch installed program registrations without polling or opening executables.
-pub(super) fn watch_installs(hwnd: isize) -> Vec<muelle_shell::watch::RegistryWatch> {
+pub(super) fn watch_installs(hwnd: isize) -> Vec<orange_shell::watch::RegistryWatch> {
     use windows::{
         Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE},
         core::w,
@@ -55,7 +55,7 @@ pub(super) fn watch_installs(hwnd: isize) -> Vec<muelle_shell::watch::RegistryWa
     ]
     .into_iter()
     .filter_map(|(root, path)| {
-        muelle_shell::watch::RegistryWatch::new_in(root, path, false, hwnd, super::APPS_CHANGED)
+        orange_shell::watch::RegistryWatch::new_in(root, path, false, hwnd, super::APPS_CHANGED)
     })
     .collect()
 }
@@ -161,7 +161,7 @@ impl App {
         let mut apps = self.roster.pinned_apps();
         apps.extend(self.roster.recent().iter().cloned());
         let spawned = thread::Builder::new()
-            .name("muelle-pins".into())
+            .name("orange-pins".into())
             .spawn(move || {
                 // SAFETY: COM is initialized and released on this thread.
                 let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
@@ -173,7 +173,7 @@ impl App {
                         taskbar: taskbar_pins_if_readable(),
                     };
                     if started.elapsed() >= SLOW {
-                        muelle_shell::log::line(&format!(
+                        orange_shell::log::line(&format!(
                             "apps fijadas: leídas en segundo plano en {} ms",
                             started.elapsed().as_millis()
                         ));
@@ -199,7 +199,7 @@ impl App {
             });
         if let Err(error) = spawned {
             QUERY.reset();
-            muelle_shell::log::line(&format!("apps fijadas: no se pudieron leer: {error}"));
+            orange_shell::log::line(&format!("apps fijadas: no se pudieron leer: {error}"));
         }
     }
 

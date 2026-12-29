@@ -1,4 +1,4 @@
-//! Claude Code notices. Claude Code runs `muelle --claude-hook`, which leaves
+//! Claude Code notices. Claude Code runs `orange --claude-hook`, which leaves
 //! small files for the menu bar. It never answers anything: permissions and
 //! questions are answered in Claude Code's own window.
 
@@ -33,7 +33,7 @@ pub use sound::Chime;
 
 /// Tells the dock that the notices changed.
 pub const CHANGED: u32 = WM_APP + 40;
-/// The command line that makes Muelle act as Claude Code's hook.
+/// The command line that makes ORANGE act as Claude Code's hook.
 pub const FLAG: &str = "--claude-hook";
 /// Used by the uninstaller: takes the hooks out of Claude Code's settings.
 pub const REMOVE_FLAG: &str = "--remove-claude-hooks";
@@ -90,7 +90,7 @@ pub struct Notice {
 }
 
 fn directory() -> Option<PathBuf> {
-    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("Muelle\\claude"))
+    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("ORANGE\\claude"))
 }
 
 fn now_ms() -> u64 {
@@ -204,7 +204,7 @@ pub fn recheck() {
 /// Brings the window Claude Code runs in to the front, and closes the notice.
 pub fn open(notice: &Notice) {
     if notice.window != 0 {
-        muelle_shell::launcher::activate(&[notice.window]);
+        orange_shell::launcher::activate(&[notice.window]);
     }
     dismiss(notice);
 }
@@ -231,7 +231,7 @@ pub fn in_front(notice: &Notice) -> bool {
 
 // ---- The hook: a short-lived process started by Claude Code ----
 
-/// `muelle --claude-hook`. It never fails the hook.
+/// `orange --claude-hook`. It never fails the hook.
 pub fn hook_main() {
     let mut input = Vec::new();
     if std::io::stdin()
@@ -253,7 +253,7 @@ pub fn hook_main() {
 
 fn enabled() -> bool {
     matches!(
-        muelle_config::load(&muelle_config::default_path()),
+        orange_config::load(&orange_config::default_path()),
         Ok(Some(config)) if config.claude_notices()
     )
 }
@@ -361,7 +361,7 @@ fn show(dir: &Path, event: &Value, key: String, session: String, kind: Kind) {
 
 fn dock_window() -> Option<HWND> {
     // SAFETY: A static class name; the handle is only used to post messages.
-    unsafe { FindWindowW(muelle_shell::dock_link::DOCK_WINDOW_CLASS, PCWSTR::null()).ok() }
+    unsafe { FindWindowW(orange_shell::dock_link::DOCK_WINDOW_CLASS, PCWSTR::null()).ok() }
 }
 
 fn notify(dock: HWND) {
@@ -403,7 +403,7 @@ unsafe extern "system" fn titled_windows(window: HWND, found: LPARAM) -> BOOL {
     // SAFETY: `found` is the vector `host_window` passes for this enumeration.
     unsafe {
         let found = &mut *(found.0 as *mut Vec<(u32, isize)>);
-        if IsWindowVisible(window).as_bool() && muelle_shell::tracker::has_title(window) {
+        if IsWindowVisible(window).as_bool() && orange_shell::tracker::has_title(window) {
             let mut process = 0;
             GetWindowThreadProcessId(window, Some(&mut process));
             found.push((process, window.0 as isize));
@@ -455,18 +455,18 @@ const HOOKS: [(&str, u64); 4] = [
     ("UserPromptSubmit", 10),
 ];
 
-/// Adds or removes Muelle's hooks in `~/.claude/settings.json`, off the UI
+/// Adds or removes ORANGE's hooks in `~/.claude/settings.json`, off the UI
 /// thread. Nothing happens without Claude Code.
 pub fn sync_settings(enabled: bool) {
     let _ = std::thread::Builder::new()
-        .name("muelle-claude-settings".into())
+        .name("orange-claude-settings".into())
         .spawn(move || apply_settings(enabled));
 }
 
-/// `muelle --remove-claude-hooks`: nothing stays pointing at a deleted file.
+/// `orange --remove-claude-hooks`: nothing stays pointing at a deleted file.
 pub fn remove_settings() {
     apply_settings(false);
-    muelle_shell::log::flush();
+    orange_shell::log::flush();
 }
 
 fn apply_settings(enabled: bool) {
@@ -482,13 +482,13 @@ fn apply_settings(enabled: bool) {
     };
     let exe = exe.to_string_lossy().into_owned();
     match edit_file(&folder.join("settings.json"), enabled.then_some(&exe)) {
-        Ok(true) => muelle_shell::log::line(if enabled {
+        Ok(true) => orange_shell::log::line(if enabled {
             "avisos de Claude Code: activados en su configuración"
         } else {
             "avisos de Claude Code: quitados de su configuración"
         }),
         Ok(false) => {}
-        Err(error) => muelle_shell::log::line(&format!("avisos de Claude Code: {error}")),
+        Err(error) => orange_shell::log::line(&format!("avisos de Claude Code: {error}")),
     }
 }
 
@@ -510,7 +510,7 @@ fn edit_file(path: &Path, exe: Option<&String>) -> Result<bool, String> {
     if *object == before {
         return Ok(false);
     }
-    let backup = path.with_extension("json.bak-muelle");
+    let backup = path.with_extension("json.bak-orange");
     if path.exists() && !backup.exists() {
         std::fs::copy(path, backup).map_err(|error| error.to_string())?;
     }
@@ -526,7 +526,7 @@ fn ours(hook: &Value) -> bool {
         .is_some_and(|args| args.iter().any(|arg| arg.as_str() == Some(FLAG)))
 }
 
-/// Takes Muelle's hooks out and, with an executable, puts them back after
+/// Takes ORANGE's hooks out and, with an executable, puts them back after
 /// everyone else's.
 fn edit(root: &mut Map<String, Value>, exe: Option<&str>) -> Result<(), String> {
     if let Some(hooks) = root.get_mut("hooks") {
@@ -589,7 +589,7 @@ mod tests {
     use anyhow::{Context, Result};
 
     fn temporary(name: &str) -> Result<PathBuf> {
-        let dir = std::env::temp_dir().join(format!("muelle-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("orange-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir)?;
         Ok(dir)
@@ -678,7 +678,7 @@ mod tests {
         let path = dir.join("settings.json");
         let original = "{\n  \"model\": \"opus\",\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"mine.exe\"\n          }\n        ]\n      }\n    ]\n  },\n  \"env\": {}\n}\n";
         std::fs::write(&path, original)?;
-        let exe = "C:\\Muelle\\muelle.exe".to_owned();
+        let exe = "C:\\ORANGE\\orange.exe".to_owned();
         assert!(edit_file(&path, Some(&exe)).map_err(anyhow::Error::msg)?);
         assert!(!edit_file(&path, Some(&exe)).map_err(anyhow::Error::msg)?);
         let added: Value = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
@@ -695,7 +695,7 @@ mod tests {
         );
         assert!(edit_file(&path, None).map_err(anyhow::Error::msg)?);
         assert_eq!(std::fs::read_to_string(&path)?, original);
-        // Without Muelle's hooks there is nothing to rewrite.
+        // Without ORANGE's hooks there is nothing to rewrite.
         assert!(!edit_file(&path, None).map_err(anyhow::Error::msg)?);
         std::fs::write(&path, "not json")?;
         assert!(edit_file(&path, Some(&exe)).is_err());

@@ -1,9 +1,9 @@
-//! The user's own mascot (`muelle_config::MascotDesign`), drawn by the shared
+//! The user's own mascot (`orange_config::MascotDesign`), drawn by the shared
 //! renderer. The Dock's UI thread keeps the design in use; without one, what
 //! asks for it draws Santa, as an unknown character does.
 use std::cell::RefCell;
 
-use muelle_config::MascotDesign;
+use orange_config::MascotDesign;
 
 thread_local! {
     static DESIGN: RefCell<Option<MascotDesign>> = const { RefCell::new(None) };
@@ -20,7 +20,7 @@ pub(super) fn with<T>(read: impl FnOnce(&MascotDesign) -> T) -> Option<T> {
 
 #[cfg(test)]
 mod tests {
-    use muelle_config::MascotDesign;
+    use orange_config::MascotDesign;
 
     use super::super::{
         Character, Face,
@@ -29,7 +29,7 @@ mod tests {
         workout::Rig,
     };
 
-    const CAT: &str = include_str!("../../../../crates/muelle-config/src/mascot_design/cat.json");
+    const CAT: &str = include_str!("../../../../crates/orange-config/src/mascot_design/cat.json");
 
     #[test]
     fn it_shares_the_renderers_colors_and_wears_and_lifts_like_the_others() -> Result<(), String> {

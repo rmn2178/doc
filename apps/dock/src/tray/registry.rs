@@ -1,5 +1,5 @@
 //! Read-only identity and icon cache. Never changes Windows' visibility choices.
-use muelle_shell::tray_feed::Identity;
+use orange_shell::tray_feed::Identity;
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},

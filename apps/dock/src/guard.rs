@@ -1,4 +1,4 @@
-//! Watchdog process: a minimal second `muelle.exe` that waits for the dock to
+//! Watchdog process: a minimal second `orange.exe` that waits for the dock to
 //! exit (normally, after a failure, or via End Task) and then restores the
 //! Windows taskbar. Explicit recovery requests also replace that instance,
 //! after a bounded graceful close and restoration of the desktop.
@@ -11,7 +11,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use muelle_shell::{
+use orange_shell::{
     dock_link::DOCK_WINDOW_CLASS, power, system::set_window_transitions, taskbar,
     tracker::WindowTracker,
 };
@@ -36,7 +36,7 @@ use windows::{
 pub const FLAG: &str = "--guard";
 /// Short-lived relay that spawns the actual watchdog and exits immediately,
 /// breaking the parent-child process tree so Task Manager's "End task" on
-/// Muelle does not kill the watchdog along with the dock (issue #169).
+/// ORANGE does not kill the watchdog along with the dock (issue #169).
 pub const LAUNCH_FLAG: &str = "--guard-launch";
 
 /// Starts without a console in its own process group so Ctrl+C in the dock's
@@ -60,11 +60,11 @@ const REPLACE_AGAIN_AFTER: Duration = Duration::from_secs(10 * 60);
 const CLOSE_TIMEOUT_MS: u32 = 8_000;
 
 fn recovery_event(pid: u32) -> HSTRING {
-    HSTRING::from(format!("Local\\Muelle.Recover.{pid}"))
+    HSTRING::from(format!("Local\\ORANGE.Recover.{pid}"))
 }
 
 fn ready_event(pid: u32) -> HSTRING {
-    HSTRING::from(format!("Local\\Muelle.GuardReady.{pid}"))
+    HSTRING::from(format!("Local\\ORANGE.GuardReady.{pid}"))
 }
 
 pub struct Channels {
@@ -86,7 +86,7 @@ pub fn request_restart(pid: u32) -> Result<()> {
         // covers device creation failing before the child guard has started.
         anyhow::ensure!(
             WaitForSingleObject(*ready, 2_000) == WAIT_OBJECT_0,
-            "el guardián de Muelle no confirmó que esté preparado"
+            "el guardián de ORANGE no confirmó que esté preparado"
         );
         let event = Owned::new(OpenEventW(EVENT_MODIFY_STATE, false, &recovery_event(pid))?);
         SetEvent(*event)?;
@@ -104,15 +104,15 @@ pub fn recover_existing() -> Result<()> {
             unsafe {
                 GetWindowThreadProcessId(window, Some(&mut pid));
             }
-            request_restart(pid).context("no se pudo recuperar la instancia de Muelle")?;
-            muelle_shell::log::line(
+            request_restart(pid).context("no se pudo recuperar la instancia de ORANGE")?;
+            orange_shell::log::line(
                 "segunda apertura: se solicita recuperar la instancia existente",
             );
             return Ok(());
         }
         std::thread::sleep(Duration::from_millis(100));
     }
-    anyhow::bail!("Muelle aún está iniciándose o cerrándose; vuelve a abrirlo en unos segundos")
+    anyhow::bail!("ORANGE aún está iniciándose o cerrándose; vuelve a abrirlo en unos segundos")
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -189,17 +189,17 @@ pub fn spawn(recovered: bool) -> Result<Channels> {
             &ready_event(std::process::id()),
         )?)
     };
-    let exe = env::current_exe().context("no se pudo localizar muelle.exe")?;
+    let exe = env::current_exe().context("no se pudo localizar orange.exe")?;
     // Creating a process maps and scans its image synchronously; just after
     // sign-in, while antivirus is still starting, that took 1.6 s on the UI's
     // critical path. The dock does not need the guard to draw: it only hides
     // the Windows taskbar once the guard confirms it is watching (`wait_ready`).
     let pid = std::process::id();
     std::thread::Builder::new()
-        .name("muelle-guard-launch".into())
+        .name("orange-guard-launch".into())
         .spawn(move || {
             if let Err(error) = spawn_detached(&exe, LAUNCH_FLAG, pid, recovered) {
-                muelle_shell::log::line(&format!("no se pudo lanzar el proceso guardián: {error}"));
+                orange_shell::log::line(&format!("no se pudo lanzar el proceso guardián: {error}"));
             }
         })
         .context("no se pudo lanzar el proceso guardián")?;
@@ -213,7 +213,7 @@ pub fn spawn(recovered: bool) -> Result<Channels> {
 /// from the dock's process tree and job object, then exits immediately so the
 /// watchdog survives Task Manager's "End task" on the dock group.
 pub fn launch_detached(pid: u32, recovered: bool) -> Result<()> {
-    let exe = env::current_exe().context("no se pudo localizar muelle.exe")?;
+    let exe = env::current_exe().context("no se pudo localizar orange.exe")?;
     spawn_detached(&exe, FLAG, pid, recovered).context("no se pudo lanzar el guardián desacoplado")
 }
 
@@ -278,11 +278,11 @@ pub fn run(pid: u32, recovered: bool) -> Result<()> {
     } {
         Ok(process) => unsafe { Owned::new(process) },
         Err(error) => {
-            muelle_shell::log::line(&format!(
+            orange_shell::log::line(&format!(
                 "el guardián no pudo abrir el dock (pid {pid}): {error}"
             ));
             restore_desktop();
-            muelle_shell::log::flush();
+            orange_shell::log::flush();
             return Ok(());
         }
     };
@@ -309,7 +309,7 @@ pub fn run(pid: u32, recovered: bool) -> Result<()> {
     let restart = match watch(pid, *process, *recovery, recovered) {
         Ok(restart) => restart,
         Err(error) => {
-            muelle_shell::log::line(&format!("no se pudo supervisar Muelle: {error:#}"));
+            orange_shell::log::line(&format!("no se pudo supervisar ORANGE: {error:#}"));
             false
         }
     };
@@ -319,17 +319,17 @@ pub fn run(pid: u32, recovered: bool) -> Result<()> {
     // Never race the previous instance's mutex or the old guard's restoration.
     // A logoff/shutdown must not start a replacement during session teardown.
     if restart && unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) } == 0 {
-        let exe = env::current_exe().context("no se pudo localizar muelle.exe")?;
+        let exe = env::current_exe().context("no se pudo localizar orange.exe")?;
         Command::new(exe)
             .arg(crate::recovery::RECOVERED_FLAG)
             // The guard runs at IDLE priority; the replacement UI must not
             // inherit it or its animations/startup would be starved under load.
             .creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | NORMAL_PRIORITY_CLASS.0)
             .spawn()
-            .context("no se pudo reiniciar Muelle tras recuperar el escritorio")?;
-        muelle_shell::log::line("escritorio recuperado; se inicia una interfaz gráfica nueva");
+            .context("no se pudo reiniciar ORANGE tras recuperar el escritorio")?;
+        orange_shell::log::line("escritorio recuperado; se inicia una interfaz gráfica nueva");
     }
-    muelle_shell::log::flush();
+    orange_shell::log::flush();
     Ok(())
 }
 
@@ -347,10 +347,10 @@ fn watch(pid: u32, process: HANDLE, recovery: HANDLE, recovered: bool) -> Result
             // not STILL_ACTIVE. Do not resume a corrupted process or add a
             // second automatic retry policy on top of Task Scheduler.
             match unsafe { GetExitCodeProcess(process, &mut code) } {
-                Ok(()) if code != 0 => muelle_shell::log::line(&format!(
+                Ok(()) if code != 0 => orange_shell::log::line(&format!(
                     "el dock terminó de forma anormal (pid {pid}), código 0x{code:08X}"
                 )),
-                Err(error) => muelle_shell::log::line(&format!(
+                Err(error) => orange_shell::log::line(&format!(
                     "no se pudo leer el estado final del dock: {error}"
                 )),
                 _ => {}
@@ -359,7 +359,7 @@ fn watch(pid: u32, process: HANDLE, recovery: HANDLE, recovered: bool) -> Result
             return Ok(unsafe { WaitForSingleObject(recovery, 0) } == WAIT_OBJECT_0);
         }
         if wait.0 == WAIT_OBJECT_0.0 + 1 {
-            muelle_shell::log::line("recuperación solicitada; se cierra la instancia anterior");
+            orange_shell::log::line("recuperación solicitada; se cierra la instancia anterior");
             return stop_dock(pid, process, CLOSE_TIMEOUT_MS);
         }
         if wait != WAIT_TIMEOUT {
@@ -368,14 +368,14 @@ fn watch(pid: u32, process: HANDLE, recovery: HANDLE, recovered: bool) -> Result
         match health.observe(probe(pid)) {
             Verdict::Fine => {}
             Verdict::RestoreTaskbar => {
-                muelle_shell::log::line(
+                orange_shell::log::line(
                     "la interfaz dejó de responder; se restaura la barra de Windows",
                 );
                 // Keep monitoring this process. An unrelated hung app must not
                 // hold the guard in window enumeration while it repairs the shell.
                 taskbar::give_back_on_exit();
                 // Apps must not wait on a hung window for their overlay calls.
-                muelle_shell::taskband::restore_after_exit();
+                orange_shell::taskband::restore_after_exit();
                 // SAFETY: Read-only lookups.
                 let (owner, thread) = unsafe {
                     let mut owner = 0;
@@ -389,14 +389,14 @@ fn watch(pid: u32, process: HANDLE, recovery: HANDLE, recovered: bool) -> Result
             }
             Verdict::Replace if debugger_attached(process) => {
                 // Stopped at a breakpoint, not hung: never kill a debugged dock.
-                muelle_shell::log::line(
+                orange_shell::log::line(
                     "la interfaz sigue sin responder, pero hay un depurador; no se reemplaza",
                 );
             }
             Verdict::Replace => {
                 let relaunch =
                     crate::recovery::can_restart(recovered, started.elapsed(), REPLACE_AGAIN_AFTER);
-                muelle_shell::log::line(if relaunch {
+                orange_shell::log::line(if relaunch {
                     "la interfaz sigue sin responder; se reemplaza el dock"
                 } else {
                     "la interfaz de reemplazo volvió a bloquearse; se cierra sin relanzar"
@@ -432,8 +432,8 @@ fn stop_dock(pid: u32, process: HANDLE, timeout: u32) -> Result<bool> {
         match WaitForSingleObject(process, timeout) {
             WAIT_OBJECT_0 => Ok(true),
             WAIT_TIMEOUT => {
-                muelle_shell::log::line(
-                    "cierre de recuperación agotó su plazo; se finaliza solo la instancia anterior de Muelle",
+                orange_shell::log::line(
+                    "cierre de recuperación agotó su plazo; se finaliza solo la instancia anterior de ORANGE",
                 );
                 if let Err(error) = TerminateProcess(process, 1)
                     && WaitForSingleObject(process, 0) != WAIT_OBJECT_0
@@ -480,11 +480,11 @@ fn probe(pid: u32) -> Probe {
 fn restore_desktop() {
     // If the dock exited cleanly, repeating its restoration is harmless.
     taskbar::give_back_on_exit();
-    muelle_shell::desktop_icons::release();
+    orange_shell::desktop_icons::release();
     // After a crash, icons that moved with the taskbar's return go back too.
-    muelle_shell::desktop_icons::finish();
+    orange_shell::desktop_icons::finish();
     // And the taskbar's overlay calls, if the dock still held them.
-    muelle_shell::taskband::restore_after_exit();
+    orange_shell::taskband::restore_after_exit();
     // The dock turns off window transitions while it runs (genie effect); if
     // it died without restoring them, do it here.
     // The opt-in workspace mode can also have calmed windows on other desktops.
@@ -505,7 +505,7 @@ mod tests {
             Ok(Self(
                 Command::new(env::current_exe()?)
                     .args(["--exact", "guard::tests::recovery_child", "--nocapture"])
-                    .env("MUELLE_RECOVERY_TEST_CHILD", mode)
+                    .env("ORANGE_RECOVERY_TEST_CHILD", mode)
                     .spawn()?,
             ))
         }
@@ -526,7 +526,7 @@ mod tests {
     fn recovery_child() -> Result<()> {
         // Runs only in a dedicated child created by these tests, never the
         // user's dock or Explorer. No windows or shell settings are changed.
-        let mode = env::var("MUELLE_RECOVERY_TEST_CHILD").unwrap_or_default();
+        let mode = env::var("ORANGE_RECOVERY_TEST_CHILD").unwrap_or_default();
         if mode == "access-violation-status" {
             // Model Windows' reported exit code without corrupting memory or
             // generating a WER dump on the developer's machine.

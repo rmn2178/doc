@@ -1,4 +1,4 @@
-//! The user's order of the tray icons on Muelle's own bar. Windows keeps its
+//! The user's order of the tray icons on ORANGE's own bar. Windows keeps its
 //! own: nothing here is written to Explorer.
 
 use super::Snapshot;
@@ -49,7 +49,7 @@ impl Snapshot {
     /// Blank icons with these ids.
     #[cfg(test)]
     pub fn fixture(ids: &[u64]) -> Self {
-        let image = std::sync::Arc::new(muelle_shell::icons::IconImage {
+        let image = std::sync::Arc::new(orange_shell::icons::IconImage {
             width: 1,
             height: 1,
             bgra: vec![255; 4],

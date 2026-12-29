@@ -39,7 +39,7 @@ pub fn doing(what: &'static str) -> &'static str {
 }
 
 fn hung_event(pid: u32) -> HSTRING {
-    HSTRING::from(format!("Local\\Muelle.Hung.{pid}"))
+    HSTRING::from(format!("Local\\ORANGE.Hung.{pid}"))
 }
 
 /// Has a thread of the system's pool answer the guard's [`ask`]: the interface
@@ -63,12 +63,12 @@ pub fn answer() -> windows::core::Result<()> {
 
 unsafe extern "system" fn answered(_: *mut c_void, _: bool) {
     let doing = DOING.lock().map_or("?", |doing| *doing);
-    muelle_shell::log::line(&if doing.is_empty() {
+    orange_shell::log::line(&if doing.is_empty() {
         "bloqueo: la interfaz estaba entre dos acciones".to_owned()
     } else {
         format!("bloqueo: la interfaz estaba en «{doing}»")
     });
-    muelle_shell::log::flush();
+    orange_shell::log::flush();
 }
 
 /// From the guard: has the dock `pid` log what it was doing, and logs what its
@@ -82,7 +82,7 @@ pub fn explain(pid: u32, thread: u32) {
         }
     }
     let waits = wait_chain(thread).unwrap_or_else(|error| format!("no se pudo leer: {error}"));
-    muelle_shell::log::line(&format!("bloqueo: la interfaz espera a: {waits}"));
+    orange_shell::log::line(&format!("bloqueo: la interfaz espera a: {waits}"));
 }
 
 /// What `thread` waits for, and what that waits for in turn, across processes.
@@ -209,7 +209,7 @@ mod tests {
             chain.contains("mutex") && chain.contains("bloqueado"),
             "{chain}"
         );
-        assert!(chain.contains(&format!("hilo {id} de muelle")), "{chain}");
+        assert!(chain.contains(&format!("hilo {id} de orange")), "{chain}");
         Ok(())
     }
 }

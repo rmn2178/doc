@@ -41,7 +41,7 @@ test("every language offered in Settings is understood by the shared config and 
   const { LANGUAGE_OPTIONS } = module.exports;
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   const config = readFileSync(
-    `${root}crates/muelle-config/src/config.rs`,
+    `${root}crates/orange-config/src/config.rs`,
     "utf8",
   );
   const variants =
@@ -56,7 +56,7 @@ test("every language offered in Settings is understood by the shared config and 
     assert.match(
       variants,
       new RegExp(String.raw`^\s*${variant},`, "m"),
-      `muelle-config Language::${variant}`,
+      `orange-config Language::${variant}`,
     );
     assert.ok(
       readFileSync(`${root}apps/dock/src/strings.rs`, "utf8").includes(

@@ -5,8 +5,8 @@
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use muelle_config::DockWidget;
-use muelle_shell::status::{self, Network, NetworkWatch};
+use orange_config::DockWidget;
+use orange_shell::status::{self, Network, NetworkWatch};
 use windows::Win32::{
     Foundation::{HWND, POINT},
     UI::WindowsAndMessaging::{KillTimer, SetTimer},
@@ -188,7 +188,7 @@ impl App {
         };
         if let Err(error) = result {
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("aviso de Claude Code en el dock: {error:#}"));
+            orange_shell::log::line(&format!("aviso de Claude Code en el dock: {error:#}"));
         }
     }
 

@@ -33,7 +33,7 @@ use crate::{
     shelf::{self, Skipped, Snapshot},
     strings,
 };
-use muelle_shell::system;
+use orange_shell::system;
 use windows::Win32::Foundation::{LPARAM, WPARAM};
 
 /// The popup's width and layout, in logical pixels.
@@ -715,7 +715,7 @@ pub(crate) fn register_drop_target(
     // SAFETY: OLE is initialized on this UI thread, which owns `window`.
     unsafe { windows::Win32::System::Ole::RegisterDragDrop(window, &target) }
         .inspect_err(|error| {
-            muelle_shell::log::line(&format!("estantería: registrar arrastrar/soltar: {error}"));
+            orange_shell::log::line(&format!("estantería: registrar arrastrar/soltar: {error}"));
         })
         .ok()
         .map(|()| target)

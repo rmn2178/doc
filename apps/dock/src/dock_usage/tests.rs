@@ -11,8 +11,8 @@ use crate::{
 };
 use anyhow::Result;
 use chrono::{Duration, Utc};
-use muelle_config::DockWidget;
-use muelle_core::frame::DockEdge;
+use orange_config::DockWidget;
+use orange_core::frame::DockEdge;
 use windows::Win32::{
     Foundation::RECT,
     System::WinRT::{
@@ -133,7 +133,7 @@ fn the_grid_has_a_cell_for_every_ai_there_can_be() {
 }
 
 /// Builds every layout, wide and narrow, dark and light, and the panel, with
-/// the real renderer on windows off the screen. With `MUELLE_USAGE_SHOT` set
+/// the real renderer on windows off the screen. With `ORANGE_USAGE_SHOT` set
 /// they stay a moment to be captured.
 #[test]
 #[ignore = "native: creates windows"]
@@ -202,7 +202,7 @@ fn native_usage_cards_and_panel_draw_every_layout() -> Result<()> {
                     },
                     scale: 1.5,
                     revision: 0,
-                    language: muelle_config::Language::Es,
+                    language: orange_config::Language::Es,
                     temperature_unit: Default::default(),
                     style: Default::default(),
                 };
@@ -239,7 +239,7 @@ fn native_usage_cards_and_panel_draw_every_layout() -> Result<()> {
     assert_eq!(popup.handle_event(PopupEvent::Key(0x1b))?, Outcome::Close);
     popup.update(&gfx, context, &reading)?;
 
-    if std::env::var_os("MUELLE_USAGE_SHOT").is_some() {
+    if std::env::var_os("ORANGE_USAGE_SHOT").is_some() {
         let until = std::time::Instant::now() + std::time::Duration::from_secs(6);
         while std::time::Instant::now() < until {
             let mut msg = MSG::default();

@@ -26,7 +26,7 @@ use glass::{GlassSurface, Shimmer, apply_shimmer};
 use std::{cell::Cell, rc::Rc};
 
 use anyhow::Result;
-use muelle_core::{
+use orange_core::{
     frame::{DockEdge, Frame as DockFrame},
     layout::{ItemKind, Layout, Rect},
     magnify::Magnified,
@@ -52,7 +52,7 @@ use crate::{
     gfx::{Gfx, LabelBrush},
     holiday::Holiday,
 };
-use muelle_shell::{
+use orange_shell::{
     app_badges::Badge,
     icons::IconImage,
     system::animations_enabled,

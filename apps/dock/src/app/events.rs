@@ -3,7 +3,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::Result;
-use muelle_shell::{launcher, power, power_mode, system, taskbar, tracker};
+use orange_shell::{launcher, power, power_mode, system, taskbar, tracker};
 use windows::Win32::{
     Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM},
     System::Ole::DROPEFFECT,
@@ -697,7 +697,7 @@ pub fn multi_window_view_release() {
                 }
             }
             Some(MultiWindowAction::Close(hwnd)) => {
-                muelle_shell::tracker::request_close_window(hwnd);
+                orange_shell::tracker::request_close_window(hwnd);
                 if let Some(view) = &mut app.preview {
                     let still_open = view.remove_window(&app.gfx, hwnd)?;
                     if !still_open {
@@ -718,7 +718,7 @@ pub fn multi_window_view_middle_click() {
             None => None,
         };
         if let Some(hwnd) = target {
-            muelle_shell::tracker::request_close_window(hwnd);
+            orange_shell::tracker::request_close_window(hwnd);
             if let Some(view) = &mut app.preview {
                 let still_open = view.remove_window(&app.gfx, hwnd)?;
                 if !still_open {
@@ -1105,7 +1105,7 @@ pub(super) unsafe extern "system" fn wndproc(
             unsafe { SetTimer(Some(hwnd), BIN_TIMER, BIN_DELAY_MS, None) };
         }
         WM_SETTINGCHANGE if w.0 == SPI_SETWORKAREA => {
-            muelle_shell::desktop_icons::work_area_changed()
+            orange_shell::desktop_icons::work_area_changed()
         }
         WM_SETTINGCHANGE if w.0 == SPI_SETDESKWALLPAPER.0 as usize => {
             // FindWindow can return either dock HWND. Both must accept Settings'
@@ -1133,7 +1133,7 @@ pub(super) unsafe extern "system" fn wndproc(
         WM_SETTINGCHANGE | WM_DISPLAYCHANGE | WM_DPICHANGED => {
             // Before the dock reserves its space on the new displays.
             if msg == WM_DISPLAYCHANGE && hwnd == main_window() {
-                muelle_shell::desktop_icons::displays_changed();
+                orange_shell::desktop_icons::displays_changed();
             }
             with_app("entorno del popup del clima", |app| {
                 app.weather_environment_changed(matches!(msg, WM_DISPLAYCHANGE | WM_DPICHANGED));
@@ -1472,7 +1472,7 @@ pub(super) unsafe extern "system" fn wndproc(
         }
         WM_COPYDATA => {
             // SAFETY: The data of the message being handled.
-            if let Some((id, pinned)) = unsafe { muelle_shell::dock_link::pin_request(l) } {
+            if let Some((id, pinned)) = unsafe { orange_shell::dock_link::pin_request(l) } {
                 // Launchpad does not wait while the dock is drawn.
                 // SAFETY: Answers the message being handled.
                 let _ = unsafe { ReplyMessage(LRESULT(1)) };
@@ -1484,7 +1484,7 @@ pub(super) unsafe extern "system" fn wndproc(
         }
         _ if CONFIG_CHANGED.get() == Some(&msg) => with_app("ajustes", |app| {
             app.reload_config()?;
-            if w.0 == muelle_shell::dock_link::PREVIEW_MASCOT {
+            if w.0 == orange_shell::dock_link::PREVIEW_MASCOT {
                 app.preview_mascot();
             }
             Ok(())
@@ -1626,7 +1626,7 @@ mod backdrop_tests {
             CreateWindowExW(
                 WS_EX_TOOLWINDOW,
                 w!("STATIC"),
-                w!("Muelle backdrop regression"),
+                w!("ORANGE backdrop regression"),
                 WS_POPUP,
                 0,
                 0,

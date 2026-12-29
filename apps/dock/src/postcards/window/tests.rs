@@ -76,7 +76,7 @@ fn pump(time: Duration) {
     }
 }
 
-/// With `MUELLE_POSTCARD_HOLD` (milliseconds) each card stays that long, to be
+/// With `ORANGE_POSTCARD_HOLD` (milliseconds) each card stays that long, to be
 /// captured by its window.
 #[test]
 #[ignore = "Opens its own windows left of every display; no input or setting changes"]
@@ -90,7 +90,7 @@ fn native_postcards_open_turn_and_release_their_windows() -> Result<()> {
         })?
     };
     let gfx = Gfx::new()?;
-    let hold = std::env::var("MUELLE_POSTCARD_HOLD")
+    let hold = std::env::var("ORANGE_POSTCARD_HOLD")
         .ok()
         .and_then(|ms| ms.parse().ok())
         .map(Duration::from_millis);

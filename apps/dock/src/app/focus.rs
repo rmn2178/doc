@@ -6,7 +6,7 @@
 use std::time::Instant;
 
 use anyhow::Result;
-use muelle_core::bounce;
+use orange_core::bounce;
 use windows::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 
 use super::{App, FOCUS_TIMER, MenuItem, MenuRequest, MenuTarget, Outside};

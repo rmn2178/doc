@@ -2291,16 +2291,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "muelle"
+name = "orange"
 version = "0.1.56"
 dependencies = [
  "anyhow",
  "chrono",
- "muelle-config",
- "muelle-core",
- "muelle-search",
- "muelle-shell",
- "muelle-weather",
+ "orange-config",
+ "orange-core",
+ "orange-search",
+ "orange-shell",
+ "orange-weather",
  "png",
  "reqwest",
  "serde",
@@ -2314,7 +2314,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "muelle-config"
+name = "orange-config"
 version = "0.1.56"
 dependencies = [
  "serde",
@@ -2323,11 +2323,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "muelle-core"
+name = "orange-core"
 version = "0.1.56"
 
 [[package]]
-name = "muelle-hook"
+name = "orange-hook"
 version = "0.1.56"
 dependencies = [
  "windows",
@@ -2335,22 +2335,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "muelle-search"
+name = "orange-search"
 version = "0.1.56"
 dependencies = [
- "muelle-config",
- "muelle-shell",
+ "orange-config",
+ "orange-shell",
  "windows",
  "windows-numerics",
 ]
 
 [[package]]
-name = "muelle-settings"
+name = "orange-settings"
 version = "0.1.56"
 dependencies = [
  "base64 0.23.1",
- "muelle-config",
- "muelle-shell",
+ "orange-config",
+ "orange-shell",
  "png",
  "reqwest",
  "serde",
@@ -2367,10 +2367,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "muelle-shell"
+name = "orange-shell"
 version = "0.1.56"
 dependencies = [
- "muelle-config",
+ "orange-config",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -2379,7 +2379,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "muelle-weather"
+name = "orange-weather"
 version = "0.1.56"
 dependencies = [
  "chrono",
@@ -3867,9 +3867,9 @@ name = "spikes"
 version = "0.0.0"
 dependencies = [
  "anyhow",
- "muelle-config",
- "muelle-core",
- "muelle-shell",
+ "orange-config",
+ "orange-core",
+ "orange-shell",
  "png",
  "serde",
  "serde_json",

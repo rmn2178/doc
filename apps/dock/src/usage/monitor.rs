@@ -48,7 +48,7 @@ fn cache_path() -> Option<PathBuf> {
     if cfg!(test) {
         return None;
     }
-    Some(PathBuf::from(env::var_os("LOCALAPPDATA")?).join("Muelle\\usage.json"))
+    Some(PathBuf::from(env::var_os("LOCALAPPDATA")?).join("ORANGE\\usage.json"))
 }
 
 pub(super) fn load_cache(path: &Path) -> Snapshot {
@@ -211,7 +211,7 @@ impl Monitor {
             let alive = Arc::clone(&self.alive);
             let (hwnd, message) = (self.hwnd, self.changed_message);
             let spawned = thread::Builder::new()
-                .name("muelle-clients".into())
+                .name("orange-clients".into())
                 .spawn(move || {
                     let fresh = active_clients();
                     let changed = {
@@ -314,7 +314,7 @@ impl Monitor {
         let message = self.changed_message;
         thread::spawn(move || {
             let fetched = fetch_in_child(plan).unwrap_or_else(|error| {
-                muelle_shell::log::line(&format!("uso de IA: error del proceso auxiliar: {error}"));
+                orange_shell::log::line(&format!("uso de IA: error del proceso auxiliar: {error}"));
                 plan.unavailable()
             });
             {
@@ -349,7 +349,7 @@ pub fn worker_main(scope: Option<&str>) -> anyhow::Result<()> {
     };
     serde_json::to_writer(std::io::stdout().lock(), &fetch_all(plan, active))?;
     // This one-shot process exits before the Dock's normal log drain runs.
-    muelle_shell::log::flush();
+    orange_shell::log::flush();
     Ok(())
 }
 
@@ -634,7 +634,7 @@ mod tests {
 
     #[test]
     fn the_last_reading_survives_a_restart_until_it_resets() {
-        let path = env::temp_dir().join(format!("muelle-usage-{}.json", std::process::id()));
+        let path = env::temp_dir().join(format!("orange-usage-{}.json", std::process::id()));
         let mut snapshot = Snapshot::default();
         snapshot.providers[0] = reading(60);
         snapshot.providers[1] = reading(-1);

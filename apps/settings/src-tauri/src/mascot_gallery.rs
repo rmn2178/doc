@@ -1,4 +1,4 @@
-//! The mascot gallery at muelle.crafter.run/mascots: publishing the user's
+//! The mascot gallery at orange.example/mascots: publishing the user's
 //! own mascot, taking it down, and bringing one from there. Nothing is sent
 //! until they press Publish, and then only the drawing and its name. A
 //! maintainer looks at each one before it is in the gallery.
@@ -11,29 +11,29 @@ use std::{
     time::Duration,
 };
 
-use muelle_config::MascotDesign;
-use muelle_shell::launcher;
+use orange_config::MascotDesign;
+use orange_shell::launcher;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::json;
 
 use crate::mascot_maker::Problem;
 
-const SITE: &str = "https://muelle.crafter.run";
-const LINK: &str = "muelle://mascot/";
+const SITE: &str = "https://orange.example";
+const LINK: &str = "orange://mascot/";
 pub const EVENT: &str = "show-mascot";
 const MAX_ANSWER: u64 = 64 * 1024;
 
 /// The gallery; another one only to try it while developing.
 fn site() -> String {
     if cfg!(debug_assertions)
-        && let Ok(other) = env::var("MUELLE_GALLERY")
+        && let Ok(other) = env::var("ORANGE_GALLERY")
     {
         return other;
     }
     SITE.into()
 }
 
-/// A mascot asked for with "Use in Muelle" on the site, until Settings shows it.
+/// A mascot asked for with "Use in ORANGE" on the site, until Settings shows it.
 #[derive(Default)]
 pub struct Linked(Mutex<Option<String>>);
 
@@ -51,7 +51,7 @@ fn is_id(text: &str) -> bool {
         })
 }
 
-/// The mascot of a `muelle://mascot/<id>` argument. Any site can open one:
+/// The mascot of a `orange://mascot/<id>` argument. Any site can open one:
 /// it only ever shows a mascot, and the user decides.
 pub fn linked_from(args: impl IntoIterator<Item = String>) -> Option<String> {
     args.into_iter().find_map(|arg| {
@@ -79,7 +79,7 @@ struct Published {
 }
 
 fn published_file() -> std::path::PathBuf {
-    muelle_config::default_path().with_file_name("published-mascots.json")
+    orange_config::default_path().with_file_name("published-mascots.json")
 }
 
 /// Settings asks the gallery in the background, sometimes for two mascots at
@@ -108,7 +108,7 @@ fn change_published(file: &Path, change: impl FnOnce(&mut Vec<Published>)) -> io
 }
 
 fn unsaved(error: impl std::fmt::Display) -> Problem {
-    muelle_shell::log::line(&format!("mascotas publicadas: {error}"));
+    orange_shell::log::line(&format!("mascotas publicadas: {error}"));
     Problem::Key
 }
 
@@ -126,7 +126,7 @@ fn forget_published(id: &str) {
 }
 
 fn unreachable(error: impl std::fmt::Display) -> Problem {
-    muelle_shell::log::line(&format!("galería de mascotas: {error}"));
+    orange_shell::log::line(&format!("galería de mascotas: {error}"));
     Problem::Gallery
 }
 
@@ -140,7 +140,7 @@ fn request<T: DeserializeOwned>(
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(5))
         .timeout(Duration::from_secs(15))
-        .user_agent("Muelle/mascots")
+        .user_agent("ORANGE/mascots")
         .build()
         .map_err(unreachable)?;
     let url = format!("{}/api/mascots{query}", site());
@@ -179,7 +179,7 @@ pub fn fetch(id: &str) -> Result<MascotDesign, Problem> {
     MascotDesign::from_text(&found.design.to_string()).map_err(|_| Problem::Drawing)
 }
 
-/// How a mascot is doing in the gallery, and whether this Muelle sent it.
+/// How a mascot is doing in the gallery, and whether this ORANGE sent it.
 #[derive(Serialize)]
 pub struct Place {
     id: String,
@@ -317,15 +317,15 @@ mod tests {
 
     #[test]
     fn only_a_link_to_one_mascot_is_followed() {
-        let one = |text: String| linked_from(["muelle-settings.exe".to_owned(), text]);
-        assert_eq!(one(format!("muelle://mascot/{ID}")).as_deref(), Some(ID));
-        assert_eq!(one(format!("muelle://mascot/{ID}/")).as_deref(), Some(ID));
+        let one = |text: String| linked_from(["orange-settings.exe".to_owned(), text]);
+        assert_eq!(one(format!("orange://mascot/{ID}")).as_deref(), Some(ID));
+        assert_eq!(one(format!("orange://mascot/{ID}/")).as_deref(), Some(ID));
         for other in [
             String::new(),
-            "muelle://mascot/".into(),
-            "muelle://mascot/..%2f..%2fsettings".into(),
-            format!("muelle://mascot/{ID}&x=1"),
-            format!("muelle://other/{ID}"),
+            "orange://mascot/".into(),
+            "orange://mascot/..%2f..%2fsettings".into(),
+            format!("orange://mascot/{ID}&x=1"),
+            format!("orange://other/{ID}"),
             format!("--update {ID}"),
         ] {
             assert_eq!(one(other.clone()), None, "{other}");
@@ -334,15 +334,15 @@ mod tests {
 
     #[test]
     fn a_pasted_link_is_told_from_an_answer() {
-        let page = format!(" https://muelle.crafter.run/mascots?pet={ID}\n");
+        let page = format!(" https://orange.example/mascots?pet={ID}\n");
         assert_eq!(pasted(&page).as_deref(), Some(ID));
         assert_eq!(
-            pasted(&format!("muelle://mascot/{ID}")).as_deref(),
+            pasted(&format!("orange://mascot/{ID}")).as_deref(),
             Some(ID)
         );
         for other in [
             format!("https://evil.example/mascots?pet={ID}"),
-            format!("https://muelle.crafter.run.evil.example/mascots?pet={ID}"),
+            format!("https://orange.example.evil.example/mascots?pet={ID}"),
             "{\"name\":\"x\"}".into(),
         ] {
             assert_eq!(pasted(&other), None, "{other}");
@@ -351,9 +351,9 @@ mod tests {
 
     #[test]
     fn a_key_is_never_lost_to_another_change_or_a_damaged_file() -> io::Result<()> {
-        let cat = include_str!("../../../../crates/muelle-config/src/mascot_design/cat.json");
+        let cat = include_str!("../../../../crates/orange-config/src/mascot_design/cat.json");
         let design = MascotDesign::from_text(cat).map_err(io::Error::other)?;
-        let folder = env::temp_dir().join(format!("muelle-published-{}", std::process::id()));
+        let folder = env::temp_dir().join(format!("orange-published-{}", std::process::id()));
         fs::create_dir_all(&folder)?;
         let file = folder.join("published-mascots.json");
         let add = &|id: String| {
@@ -388,9 +388,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Needs MUELLE_GALLERY, a gallery to try it on, and its own APPDATA"]
+    #[ignore = "Needs ORANGE_GALLERY, a gallery to try it on, and its own APPDATA"]
     fn a_mascot_goes_to_the_gallery_and_back() -> Result<(), Problem> {
-        let cat = include_str!("../../../../crates/muelle-config/src/mascot_design/cat.json");
+        let cat = include_str!("../../../../crates/orange-config/src/mascot_design/cat.json");
         let design = MascotDesign::from_text(cat).map_err(|_| Problem::Drawing)?;
         assert!(published(&design).is_none());
         let place = publish(design.clone())?;

@@ -2,7 +2,7 @@
 //! settings that turn its parts on and off.
 
 use anyhow::Result;
-use muelle_shell::{
+use orange_shell::{
     accessories::Snapshot as AccessorySnapshot,
     app_badges::ToastSummary,
     appbar::AppBar,
@@ -97,12 +97,12 @@ impl MenuBar {
         let primary = mirror.is_none();
         let (class, procedure) = if primary {
             (
-                w!("MuelleMenuBar"),
+                w!("ORANGEMenuBar"),
                 bar_proc as unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT,
             )
         } else {
             (
-                w!("MuelleMenuBarMirror"),
+                w!("ORANGEMenuBarMirror"),
                 mirror_proc as unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT,
             )
         };
@@ -121,7 +121,7 @@ impl MenuBar {
             let hwnd = CreateWindowExW(
                 WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
                 class,
-                w!("Muelle"),
+                w!("ORANGE"),
                 WS_POPUP,
                 0,
                 0,
@@ -157,7 +157,7 @@ impl MenuBar {
             accessories_shared: false,
             accessory_retry_at: Instant::now() + Duration::from_secs(60),
             monitor: None,
-            monitor_reading: muelle_shell::monitor::Reading::default(),
+            monitor_reading: orange_shell::monitor::Reading::default(),
             weather: None,
             monitor_widths: (0.0, [0.0; 2]),
             hwnd,
@@ -212,8 +212,8 @@ impl MenuBar {
             local_music_enabled: false,
             local_music_folder: None,
             library_open: false,
-            library_search: muelle_search::textfield::TextField::default(),
-            library_typing: muelle_search::input::Typing::default(),
+            library_search: orange_search::textfield::TextField::default(),
+            library_typing: orange_search::input::Typing::default(),
             library_search_focused: false,
             library_search_hit: None,
             library_search_drag: false,
@@ -310,7 +310,7 @@ impl MenuBar {
             airplane_watch: primary
                 .then(|| status::watch_airplane_mode(hwnd.0 as isize, STATUS_CHANGED))
                 .flatten(),
-            _saver_watch: primary.then(|| muelle_shell::power::SaverWatch::new(hwnd.0 as isize)),
+            _saver_watch: primary.then(|| orange_shell::power::SaverWatch::new(hwnd.0 as isize)),
             audio: primary
                 .then(|| AudioWatch::new(hwnd.0 as isize, AUDIO_CHANGED))
                 .flatten(),
@@ -698,7 +698,7 @@ impl MenuBar {
                 bar.follow(gfx, &look, active)
             });
             if let Err(error) = result {
-                muelle_shell::log::line(&format!("barra superior en otra pantalla: {error:#}"));
+                orange_shell::log::line(&format!("barra superior en otra pantalla: {error:#}"));
             }
         }
         self.look = Some(look);
@@ -812,7 +812,7 @@ impl MenuBar {
                 .SetOffset(Vector3::new(0.0, -self.reveal_lift(), 0.0))?;
             self.surface.SetOpacity(0.0)?;
             if let Err(error) = self.animate_visibility(gfx, true) {
-                muelle_shell::log::line(&format!("animación de barra superior: {error:#}"));
+                orange_shell::log::line(&format!("animación de barra superior: {error:#}"));
                 self.reset_surface()?;
             }
         }
@@ -941,7 +941,7 @@ impl MenuBar {
             ACCESSORIES_CHANGED,
             self.visible && (!self.auto_hide || self.revealed),
         )
-        .inspect_err(|error| eprintln!("muelle: accesorios: {error:#}"))
+        .inspect_err(|error| eprintln!("orange: accesorios: {error:#}"))
         .ok();
         self.refresh(gfx)
     }

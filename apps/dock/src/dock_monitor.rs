@@ -1,13 +1,13 @@
 //! Live system monitor card in the Dock (issue #314): CPU %, RAM %, and
 //! network upload/download throughput rendered in a minimalist dark/adaptive
-//! bento tile matching the rest of Muelle's Dock cards.
+//! bento tile matching the rest of ORANGE's Dock cards.
 //!
-//! Sampling lives in `app/dock_monitor.rs` using `muelle_shell::monitor::Sampler`
+//! Sampling lives in `app/dock_monitor.rs` using `orange_shell::monitor::Sampler`
 //! (3 cheap kernel calls, no extra thread, 0 % idle cost when hidden or off).
 
 use anyhow::Result;
-use muelle_config::Language;
-use muelle_shell::monitor::{Reading, format_rate};
+use orange_config::Language;
+use orange_shell::monitor::{Reading, format_rate};
 use windows::UI::{
     Color,
     Composition::{ContainerVisual, VisualCollection},

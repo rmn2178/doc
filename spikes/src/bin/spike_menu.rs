@@ -22,7 +22,7 @@ mod app {
 mod holiday {
     use crate::gfx::Gfx;
     use anyhow::Result;
-    use muelle_core::frame::DockEdge;
+    use orange_core::frame::DockEdge;
     use windows::UI::Composition::{ContainerVisual, VisualCollection};
 
     /// A menu has no Dock to decorate.
@@ -57,7 +57,7 @@ mod scene;
 
 use std::{io::Write, time::Duration};
 
-use muelle_shell::screen;
+use orange_shell::screen;
 use windows::{
     Win32::{
         Foundation::{HWND, LPARAM, POINT, RECT, WPARAM},
@@ -140,7 +140,7 @@ fn main() -> anyhow::Result<()> {
                 icon: None,
             },
             menu::MenuItem::Separator,
-            menu::MenuItem::action(5, "&Salir de Muelle"),
+            menu::MenuItem::action(5, "&Salir de ORANGE"),
         ];
         let scenario = std::env::args().nth(3).unwrap_or_default();
         std::thread::spawn(move || {
@@ -148,7 +148,7 @@ fn main() -> anyhow::Result<()> {
                 WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
             };
             std::thread::sleep(Duration::from_millis(150));
-            let Ok(menu) = FindWindowW(w!("MuelleMenu"), None) else {
+            let Ok(menu) = FindWindowW(w!("ORANGEMenu"), None) else {
                 return;
             };
             let at = |y: i32| LPARAM(((y as u32 & 0xFFFF) << 16 | 40) as isize);
@@ -213,7 +213,7 @@ fn main() -> anyhow::Result<()> {
             appearance::Look {
                 material: appearance::Material::Standard,
                 light: !dark,
-                glass: if muelle_shell::system::transparency_enabled() {
+                glass: if orange_shell::system::transparency_enabled() {
                     appearance::Glass::Blurred
                 } else {
                     appearance::Glass::Solid

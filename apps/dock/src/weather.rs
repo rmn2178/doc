@@ -19,10 +19,10 @@ pub use placement::{place, reserve};
 pub mod popup;
 
 use crate::gfx::WeatherGlyph;
-use muelle_weather::Condition;
+use orange_weather::Condition;
 
 /// Convert once at presentation, after provider normalization and before rounding.
-pub fn degrees(celsius: f32, unit: muelle_config::WeatherTemperatureUnit) -> String {
+pub fn degrees(celsius: f32, unit: orange_config::WeatherTemperatureUnit) -> String {
     let value = unit.convert_celsius(celsius).round();
     format!("{:.0}°", if value == 0.0 { 0.0 } else { value })
 }

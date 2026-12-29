@@ -1,8 +1,8 @@
 //! Keeps the date on the desktop (`crate::desktop_date`) as chosen in Settings.
 
 use anyhow::Result;
-use muelle_config::{Config, DesktopDatePlace, Language};
-use muelle_shell::{
+use orange_config::{Config, DesktopDatePlace, Language};
+use orange_shell::{
     desktop_date::needs_sample,
     system::{self, Monitor},
 };
@@ -73,7 +73,7 @@ impl App {
         if let Err(error) = self.try_sync_desktop_date() {
             self.desktop_date = None;
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("fecha del escritorio: {error:#}"));
+            orange_shell::log::line(&format!("fecha del escritorio: {error:#}"));
         }
     }
 
@@ -167,8 +167,8 @@ impl App {
         self.config.desktop_date_place = place;
         self.desktop_date_changed();
         let place = serde_json::to_value(&self.config.desktop_date_place)?;
-        muelle_config::update_preferences(
-            &muelle_config::default_path(),
+        orange_config::update_preferences(
+            &orange_config::default_path(),
             serde_json::Map::from_iter([("desktopDatePlace".to_owned(), place)]),
         )?;
         Ok(())
@@ -213,8 +213,8 @@ impl App {
         }
         self.sync_desktop_date();
         let date = serde_json::to_value(&self.config.desktop_date)?;
-        muelle_config::update_preferences(
-            &muelle_config::default_path(),
+        orange_config::update_preferences(
+            &orange_config::default_path(),
             serde_json::Map::from_iter([("desktopDate".to_owned(), date)]),
         )?;
         Ok(None)

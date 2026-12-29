@@ -3,7 +3,7 @@ name: IndexNow
 # Tells Bing, and through it Copilot and ChatGPT search, plus the other IndexNow
 # engines (Yandex, Seznam, Naver), that the site's pages changed. A release is when
 # they change most; by the time it is published, Vercel has deployed its commit.
-# The key is public by design: muelle/public/2733f4ffda33a726f4ec948ac1bb6556.txt proves we own the host.
+# The key is public by design: orange/public/2733f4ffda33a726f4ec948ac1bb6556.txt proves we own the host.
 
 on:
   release:
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      HOST: muelle.crafter.run
+      HOST: orange.example
       KEY: 2733f4ffda33a726f4ec948ac1bb6556
     steps:
       - name: Send the sitemap's pages to IndexNow

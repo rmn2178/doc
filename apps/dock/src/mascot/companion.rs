@@ -18,7 +18,7 @@ use super::{
     workout::{self, Workout},
 };
 use anyhow::Result;
-use muelle_core::frame::DockEdge;
+use orange_core::frame::DockEdge;
 #[path = "companion/playback.rs"]
 mod playback;
 use playback::Playback;
@@ -90,7 +90,7 @@ static TRACKING: AtomicIsize = AtomicIsize::new(0);
 /// hover and click make it react. While it walks or hops away it is hidden.
 fn create_hit_window(owner: Option<HWND>) -> Result<HWND> {
     static CLASS: std::sync::OnceLock<()> = std::sync::OnceLock::new();
-    let class = w!("MuelleMascotHit");
+    let class = w!("ORANGEMascotHit");
     // SAFETY: The class is registered once; the window is destroyed with
     // its companion.
     unsafe {

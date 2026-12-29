@@ -5,8 +5,8 @@
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use muelle_config::DockWidget;
-use muelle_shell::launcher;
+use orange_config::DockWidget;
+use orange_shell::launcher;
 use windows::Win32::{
     Foundation::{HWND, POINT},
     UI::WindowsAndMessaging::{KillTimer, SetTimer, WindowFromPoint},
@@ -108,7 +108,7 @@ impl App {
                     revision: self.dock_shelf.revision,
                     language: strings::language(),
                     temperature_unit: self.config.weather_temperature_unit,
-                    style: muelle_config::WeatherStyle::Glass,
+                    style: orange_config::WeatherStyle::Glass,
                 })
             })
             .filter(|key| key.visible_bounds().is_some());
@@ -133,7 +133,7 @@ impl App {
         if let Err(error) = result {
             self.suspend_dock_shelf();
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("tarjeta de la estantería: {error:#}"));
+            orange_shell::log::line(&format!("tarjeta de la estantería: {error:#}"));
             return;
         }
         if !moved {
@@ -157,7 +157,7 @@ impl App {
             && let Err(error) = popup.update(&self.gfx, context, &state.snapshot, state.accepts)
         {
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("estantería del dock: {error:#}"));
+            orange_shell::log::line(&format!("estantería del dock: {error:#}"));
             self.close_dock_shelf_popup();
         }
     }
@@ -248,7 +248,7 @@ impl App {
             }
             Err(error) => {
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("abrir estantería del dock: {error:#}"));
+                orange_shell::log::line(&format!("abrir estantería del dock: {error:#}"));
             }
         }
         self.render()
@@ -368,7 +368,7 @@ impl App {
                     y: at.y,
                 };
                 if let Err(error) = launcher::open_from(&path.to_string_lossy(), origin) {
-                    muelle_shell::log::line(&format!(
+                    orange_shell::log::line(&format!(
                         "estantería: abrir `{}`: {error}",
                         path.display()
                     ));
@@ -446,8 +446,8 @@ impl App {
                 }));
             }
             CMD_HIDE => {
-                muelle_config::update_preferences(
-                    &muelle_config::default_path(),
+                orange_config::update_preferences(
+                    &orange_config::default_path(),
                     serde_json::Map::from_iter([("dockShelf".to_owned(), false.into())]),
                 )?;
                 self.config.dock_shelf = false;

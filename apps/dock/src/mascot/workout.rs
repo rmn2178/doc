@@ -5,7 +5,7 @@ use super::{
     custom, sprite,
 };
 use anyhow::Result;
-use muelle_config::MascotDesign;
+use orange_config::MascotDesign;
 use std::time::Duration;
 use windows::{
     Foundation::TimeSpan,

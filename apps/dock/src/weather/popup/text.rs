@@ -1,4 +1,4 @@
-use muelle_config::Language;
+use orange_config::Language;
 
 pub struct Text {
     pub hours: &'static str,

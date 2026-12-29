@@ -1,11 +1,11 @@
 //! The logo behind a link in the description ("a mascot of the logo of
 //! example.com"). The AI has no tools to look for it, and would make one up:
-//! Muelle asks that site, and only it, for the icon it declares, and hands it
+//! ORANGE asks that site, and only it, for the icon it declares, and hands it
 //! over as a picture decoded here, never the site's own bytes.
 
 use std::{io::Read, net::IpAddr, time::Duration};
 
-use muelle_shell::imagery;
+use orange_shell::imagery;
 use reqwest::{Url, blocking::Client};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
 
@@ -46,7 +46,7 @@ pub fn fetch(url: &Url) -> Option<Vec<u8>> {
         .redirect(reqwest::redirect::Policy::limited(5))
         .connect_timeout(Duration::from_secs(5))
         .timeout(Duration::from_secs(10))
-        .user_agent("Mozilla/5.0 (compatible; Muelle)")
+        .user_agent("Mozilla/5.0 (compatible; ORANGE)")
         .build()
         .ok()?;
     // SAFETY: Balanced below, once every COM object is released.
@@ -201,7 +201,7 @@ mod tests {
     #[test]
     #[ignore = "Asks real sites for their logo"]
     fn real_sites_give_their_logo() {
-        for site in ["openvid.dev", "https://github.com", "muelle.crafter.run"] {
+        for site in ["openvid.dev", "https://github.com", "orange.example"] {
             let png = link(site).and_then(|url| fetch(&url));
             println!("{site} {:?}", png.as_ref().map(Vec::len));
             assert!(png.is_some_and(|png| png.starts_with(b"\x89PNG")), "{site}");

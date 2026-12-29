@@ -730,7 +730,7 @@ pub(super) fn draw_bubble_usage(
 
 pub(crate) fn track_title(track: &Track) -> &str {
     if track.title.trim().is_empty() {
-        // Muelle's own player kept on screen before any track plays must not
+        // ORANGE's own player kept on screen before any track plays must not
         // read as playing (#307).
         if track.player == crate::media::LOCAL_PLAYER_ID && !track.playing {
             strings::text().media_idle

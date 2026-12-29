@@ -4,8 +4,8 @@ use crate::weather::popup::{
     Action, Context, Popup,
     data::{Data, Selection, Status},
 };
-use muelle_config::DockWidget;
-use muelle_shell::system::monitor_at;
+use orange_config::DockWidget;
+use orange_shell::system::monitor_at;
 use windows::Win32::{
     Foundation::RECT,
     UI::WindowsAndMessaging::{GetCursorPos, WindowFromPoint},
@@ -54,7 +54,7 @@ impl App {
                 bar.set_weather_open(&self.gfx, open)
             })
         {
-            muelle_shell::log::line(&format!("clima en la barra superior: {error:#}"));
+            orange_shell::log::line(&format!("clima en la barra superior: {error:#}"));
         }
     }
 
@@ -72,7 +72,7 @@ impl App {
         Some(Context {
             anchor: button,
             screen: monitor.screen,
-            edge: muelle_core::frame::DockEdge::Bottom,
+            edge: orange_core::frame::DockEdge::Bottom,
             scale: monitor.scale,
             look: crate::appearance::menu_bar(),
             language: crate::strings::language(),
@@ -218,7 +218,7 @@ impl App {
             && let Err(error) = popup.update(&self.gfx, context, data.as_ref())
         {
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("popup del clima: {error:#}"));
+            orange_shell::log::line(&format!("popup del clima: {error:#}"));
             self.close_weather_popup();
         }
     }
@@ -248,7 +248,7 @@ impl App {
                     && let Err(error) = popup.update(&self.gfx, context, Some(&data))
                 {
                     crate::recovery::graphics_error(&error);
-                    muelle_shell::log::line(&format!("popup del clima: {error:#}"));
+                    orange_shell::log::line(&format!("popup del clima: {error:#}"));
                     self.close_weather_popup();
                 }
             }

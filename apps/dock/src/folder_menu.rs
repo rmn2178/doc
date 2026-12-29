@@ -5,8 +5,8 @@
 
 use std::{cell::RefCell, ffi::c_void, ptr};
 
-use muelle_config::FolderSort;
-use muelle_shell::{
+use orange_config::FolderSort;
+use orange_shell::{
     folder::{self, FolderItem},
     icons::IconImage,
     system,

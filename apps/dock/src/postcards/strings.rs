@@ -1,7 +1,7 @@
 //! What the postcards say, apart from the Dock's own texts: one file per
 //! language, each with every scene and every mascot (or it does not compile).
 
-use muelle_config::{Language, MascotCharacter};
+use orange_config::{Language, MascotCharacter};
 
 use super::Scene;
 

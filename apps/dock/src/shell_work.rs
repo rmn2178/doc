@@ -15,7 +15,7 @@ use std::{
 };
 
 use anyhow::{Context, Result, bail};
-use muelle_shell::{
+use orange_shell::{
     files, jumplist, launcher,
     pins::{self, unpin_from_taskbar},
     recycle_bin, tracker,
@@ -119,7 +119,7 @@ impl Action {
         let owner = HWND::default();
         match self {
             Self::Settings { page, point } => {
-                let settings = env::current_exe()?.with_file_name("muelle-settings.exe");
+                let settings = env::current_exe()?.with_file_name("orange-settings.exe");
                 let mut command = Command::new(settings);
                 command.arg(format!("--display-point={},{}", point.0, point.1));
                 match page {
@@ -148,14 +148,14 @@ impl Action {
             // Through its shortcut when it has one with arguments (issue #8).
             // One open in the notification area is asked for its window.
             Self::Open { id } => {
-                let reopen = muelle_shell::tracker::has_hidden_main_window(&id)
-                    .then(|| muelle_shell::pins::reopen_target(&id))
+                let reopen = orange_shell::tracker::has_hidden_main_window(&id)
+                    .then(|| orange_shell::pins::reopen_target(&id))
                     .flatten();
-                let target = reopen.or_else(|| muelle_shell::pins::launch_target(&id));
+                let target = reopen.or_else(|| orange_shell::pins::launch_target(&id));
                 launcher::open(&target.unwrap_or(id))?;
             }
             Self::OpenAsAdmin { id } => {
-                launcher::open_as_admin(&muelle_shell::pins::launch_target(&id).unwrap_or(id))?;
+                launcher::open_as_admin(&orange_shell::pins::launch_target(&id).unwrap_or(id))?;
             }
             Self::Reveal { path } => launcher::reveal(&path)?,
             Self::OpenWith { app, files } => launcher::open_with(&app, &files)?,
@@ -205,7 +205,7 @@ impl<T: Send + 'static> Queue<T> {
             let receiver = Arc::clone(&receiver);
             let run = Arc::clone(&run);
             thread::Builder::new()
-                .name(format!("muelle-shell-{index}"))
+                .name(format!("orange-shell-{index}"))
                 .spawn(move || {
                     loop {
                         let job = {
@@ -237,7 +237,7 @@ impl Workers {
     fn new() -> Result<Self> {
         let execute = |action| {
             if let Err(error) = start_helper(action) {
-                eprintln!("muelle: operación del shell: {error:#}");
+                eprintln!("orange: operación del shell: {error:#}");
             }
         };
         Ok(Self {
@@ -279,14 +279,14 @@ fn notify_failure(message: &'static str) {
         return;
     }
     let shown = thread::Builder::new()
-        .name("muelle-shell-notice".into())
+        .name("orange-shell-notice".into())
         .spawn(move || {
             // SAFETY: Independent native dialog; it never disables the dock.
             unsafe {
                 MessageBoxW(
                     None,
                     &windows::core::HSTRING::from(message),
-                    windows::core::w!("Muelle"),
+                    windows::core::w!("ORANGE"),
                     MB_OK | MB_ICONWARNING,
                 );
             }

@@ -1,5 +1,5 @@
 //! Promoted Windows notification icons. No taskbar reveal, injection or polling.
-//! Their pictures come live from the apps (`muelle_shell::tray_feed`), or else
+//! Their pictures come live from the apps (`orange_shell::tray_feed`), or else
 //! from the registry, where Windows saves one now and then.
 //! Windows remains the visibility authority. UIA and registry access run off UI.
 #[cfg(test)]
@@ -15,7 +15,7 @@ pub fn registry_path() -> windows::core::PCWSTR {
     registry::PATH
 }
 
-use muelle_shell::{
+use orange_shell::{
     icons::IconImage,
     tray_feed::{Feed, Identity},
 };
@@ -287,7 +287,7 @@ impl Watch {
                                 && id == record.id
                                 && let Err(error) = native::Client::invoke(button, context)
                             {
-                                muelle_shell::log::line(&format!(
+                                orange_shell::log::line(&format!(
                                     "bandeja: acción no disponible ({:?})",
                                     error.code()
                                 ));
@@ -395,7 +395,7 @@ fn is_visible(image: &IconImage) -> bool {
 }
 
 fn app_icon(executable: &std::path::Path) -> Option<IconImage> {
-    muelle_shell::icons::load_icon(executable.to_str()?, 32).ok()
+    orange_shell::icons::load_icon(executable.to_str()?, 32).ok()
 }
 
 fn decode(bytes: &[u8]) -> Option<IconImage> {

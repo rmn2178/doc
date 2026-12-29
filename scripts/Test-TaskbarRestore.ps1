@@ -8,7 +8,7 @@ $hooks = Get-Content -LiteralPath $hooksPath -Raw
 $restorePath = Join-Path (Split-Path $hooksPath) 'taskbar.nsh'
 $restore = Get-Content -LiteralPath $restorePath -Raw
 if ($hooks.Contains('--restore') -or -not $hooks.Contains('--quit') -or
-    $hooks.IndexOf('FindProcessCurrentUser') -gt $hooks.IndexOf('!insertmacro MUELLE_RESTORE_TASKBAR')) {
+    $hooks.IndexOf('FindProcessCurrentUser') -gt $hooks.IndexOf('!insertmacro ORANGE_RESTORE_TASKBAR')) {
     throw 'Stop and wait for the dock/guard before restoring; never restore alongside a running dock.'
 }
 $pre = $hooks.Substring($hooks.IndexOf('!macro NSIS_HOOK_PREUNINSTALL'))
@@ -16,7 +16,7 @@ if ($pre.IndexOf('Abort ') -lt 0 -or $pre.IndexOf('Abort ') -gt $pre.IndexOf('--
     throw 'Uninstall must stop before deleting app files when restoration cannot be confirmed.'
 }
 $preinstall = [regex]::Match($hooks, '(?s)!macro NSIS_HOOK_PREINSTALL\b.*?!macroend').Value
-if ($preinstall -notmatch '(?s)!insertmacro MUELLE_STOP_DOCK\s+\$\{If\} \$MuelleDockStopped <> 1\s+SetErrorLevel 2\s+Abort\s') {
+if ($preinstall -notmatch '(?s)!insertmacro ORANGE_STOP_DOCK\s+\$\{If\} \$ORANGEDockStopped <> 1\s+SetErrorLevel 2\s+Abort\s') {
     throw 'Install must stop before replacing app files if the previous dock did not exit.'
 }
 Write-Host 'PASS: installation aborts before replacing files when the dock is still running'
@@ -27,7 +27,7 @@ if ($set -lt 0 -or $verify -le $set -or $delete -le $verify) {
     throw 'Verify GETSTATE after SETSTATE, before deleting the saved preference.'
 }
 $cleanup = $hooks.Substring($hooks.IndexOf('!macro NSIS_HOOK_POSTUNINSTALL'))
-if ($cleanup -notmatch '(?s)\$MuelleTaskbarRestored = 1\s+RmDir /r "\$LOCALAPPDATA\\Muelle"\s+\$\{EndIf\}') {
+if ($cleanup -notmatch '(?s)\$ORANGETaskbarRestored = 1\s+RmDir /r "\$LOCALAPPDATA\\ORANGE"\s+\$\{EndIf\}') {
     throw 'Recovery directory cleanup must require confirmed restoration.'
 }
 if ($restore -notmatch '\$3 != \$6' -or $restore -notmatch '\$6 != "0"' -or
@@ -59,7 +59,7 @@ if (-not (Test-Path -LiteralPath $MakeNsis -PathType Leaf)) {
     exit 0
 }
 $pluginDir = Join-Path (Split-Path $MakeNsis) 'Plugins/x86-unicode/additional'
-$root = Join-Path ([IO.Path]::GetTempPath()) ('muelle-taskbar-compile-' + [guid]::NewGuid())
+$root = Join-Path ([IO.Path]::GetTempPath()) ('orange-taskbar-compile-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $root | Out-Null
 try {
     $fixture = @'
@@ -69,7 +69,7 @@ RequestExecutionLevel user
 !include FileFunc.nsh
 !addplugindir "__PLUGINS__"
 !include "__HOOKS__"
-Name "Muelle taskbar hook compile check"
+Name "ORANGE taskbar hook compile check"
 OutFile "__OUTPUT__"
 Var UpdateMode
 Var DeleteAppDataCheckboxState
@@ -94,6 +94,6 @@ SectionEnd
     $resolved = [IO.Path]::GetFullPath($root)
     $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
     if (-not $resolved.StartsWith($temp, [StringComparison]::OrdinalIgnoreCase) -or
-        [IO.Path]::GetFileName($resolved) -notlike 'muelle-taskbar-compile-*') { throw 'Unsafe fixture cleanup path.' }
+        [IO.Path]::GetFileName($resolved) -notlike 'orange-taskbar-compile-*') { throw 'Unsafe fixture cleanup path.' }
     Remove-Item -LiteralPath $resolved -Recurse -Force
 }

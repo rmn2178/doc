@@ -133,7 +133,7 @@ impl App {
     }
 
     fn recover_dock_backdrops_inner(&mut self, explicit_rebuild: bool) -> Result<()> {
-        if !muelle_shell::system::wants_host_backdrop() {
+        if !orange_shell::system::wants_host_backdrop() {
             self.refresh()?;
             return self.refresh_backdrops();
         }
@@ -141,8 +141,8 @@ impl App {
         // repair on Windows 10 (where WCA cannot be re-applied in place) or
         // after starting behind the lock screen (#438).
         if let Some(bar) = &self.menubar {
-            let on_lock_screen = muelle_shell::tracker::foreground_is_lock_screen();
-            let is_win11 = muelle_shell::system::is_windows_11();
+            let on_lock_screen = orange_shell::tracker::foreground_is_lock_screen();
+            let is_win11 = orange_shell::system::is_windows_11();
             let force_win10 = explicit_rebuild || !self.bar_win10_recovered;
             if should_recreate_menubar_for_backdrop(
                 self.bar_behind_lock_screen,
@@ -156,7 +156,7 @@ impl App {
                 if !is_win11 {
                     self.bar_win10_recovered = true;
                 }
-                muelle_shell::log::line(
+                orange_shell::log::line(
                     "barra superior: recreando ventana para recuperar el cristal",
                 );
                 self.menubar = None;
@@ -204,7 +204,7 @@ impl App {
     }
 
     pub(super) fn schedule_backdrop_recovery(&mut self) {
-        if !muelle_shell::system::host_backdrop_capable() {
+        if !orange_shell::system::host_backdrop_capable() {
             return;
         }
         if let Some(delay) = self.backdrop_startup.next_delay() {
@@ -284,7 +284,7 @@ mod tests {
             CreateWindowExW(
                 WINDOW_EX_STYLE::default(),
                 w!("STATIC"),
-                w!("Muelle isolated timer test"),
+                w!("ORANGE isolated timer test"),
                 WS_POPUP,
                 0,
                 0,

@@ -7,7 +7,7 @@
 //! (`App::sync_dock_accessories`).
 
 use anyhow::Result;
-use muelle_shell::accessories::{Kind, Snapshot, State};
+use orange_shell::accessories::{Kind, Snapshot, State};
 use windows::{
     UI::{Color, Composition::ContainerVisual},
     core::Interface,

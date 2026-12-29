@@ -11,8 +11,8 @@ use std::{
 };
 
 use anyhow::Result;
-use muelle_config::{DATE_PLACE_STEPS, DateAlign, DateFont, DesktopDate, DesktopDatePlace};
-use muelle_shell::{
+use orange_config::{DATE_PLACE_STEPS, DateAlign, DateFont, DesktopDate, DesktopDatePlace};
+use orange_shell::{
     desktop_date::{self as date, Sample, Words, words},
     system::{self, Monitor},
     tracker,
@@ -327,7 +327,7 @@ impl Widget {
             .map_err(|problem| anyhow::anyhow!("{}", problem.code()))
             .and_then(|(bytes, _)| gfx.typeface(&bytes))
             .inspect_err(|error| {
-                muelle_shell::log::line(&format!("fuente de la fecha del escritorio: {error:#}"));
+                orange_shell::log::line(&format!("fuente de la fecha del escritorio: {error:#}"));
             });
         self.own = Some((file.clone(), face.ok()));
     }
@@ -394,7 +394,7 @@ impl Widget {
             return;
         }
         let spawned = std::thread::Builder::new()
-            .name("muelle-date".into())
+            .name("orange-date".into())
             .spawn(move || {
                 let (width, height) = (
                     (screen.right - screen.left).max(1) as f32,
@@ -414,7 +414,7 @@ impl Widget {
                 }
             });
         if let Err(error) = spawned {
-            muelle_shell::log::line(&format!("color de la fecha del escritorio: {error}"));
+            orange_shell::log::line(&format!("color de la fecha del escritorio: {error}"));
         }
     }
 
@@ -522,7 +522,7 @@ fn dragging() -> bool {
 }
 
 fn create_window(locked: bool) -> Result<HWND> {
-    let class = w!("MuelleDesktopDate");
+    let class = w!("ORANGEDesktopDate");
     let mut style = WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
     if locked {
         style |= WS_EX_LAYERED | WS_EX_TRANSPARENT;
@@ -542,7 +542,7 @@ fn create_window(locked: bool) -> Result<HWND> {
         Ok(CreateWindowExW(
             style,
             class,
-            w!("Muelle"),
+            w!("ORANGE"),
             WS_POPUP,
             0,
             0,

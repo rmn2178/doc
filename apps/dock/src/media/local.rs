@@ -23,7 +23,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use muelle_shell::icons::IconImage;
+use orange_shell::icons::IconImage;
 use windows::{
     Foundation::{TimeSpan, TypedEventHandler, Uri},
     Media::{
@@ -49,7 +49,7 @@ pub use library::{
 use persist::PersistedPlayback;
 use tags::read_embedded_artwork;
 
-/// Dedicated synthetic player ID for Muelle's built-in local music player.
+/// Dedicated synthetic player ID for ORANGE's built-in local music player.
 /// External Windows SMTC sessions start at `1` and increment sequentially.
 pub const LOCAL_PLAYER_ID: u64 = u64::MAX;
 
@@ -340,8 +340,8 @@ impl LocalPlayer {
     ) -> Option<&MediaPlayer> {
         if self.player.is_none() {
             let player = MediaPlayer::new().ok()?;
-            // Keep Muelle's internal playback out of external SMTC session lists
-            // so Muelle never appears twice in the media switcher.
+            // Keep ORANGE's internal playback out of external SMTC session lists
+            // so ORANGE never appears twice in the media switcher.
             if let Ok(manager) = player.CommandManager() {
                 let _ = manager.SetIsEnabled(false);
             }
@@ -375,7 +375,7 @@ impl LocalPlayer {
                                 .ErrorMessage()
                                 .map(|s| s.to_string_lossy())
                                 .unwrap_or_default();
-                            muelle_shell::log::line(&format!(
+                            orange_shell::log::line(&format!(
                                 "música local: error al reproducir ({code:?}): {msg}"
                             ));
                         }
@@ -430,7 +430,7 @@ impl LocalPlayer {
             return false;
         };
         let Some(source) = Self::open_source(&song.path) else {
-            muelle_shell::log::line(&format!(
+            orange_shell::log::line(&format!(
                 "música local: no se pudo abrir {}",
                 song.path.display()
             ));

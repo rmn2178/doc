@@ -1,12 +1,12 @@
 //! UI Automation stays on its owning MTA thread, including actions and teardown.
 //!
 //! Only structure changes are watched. A property change subscription on the
-//! taskbar crashed Muelle with heap corruption (issue #114): every crash was
+//! taskbar crashed ORANGE with heap corruption (issue #114): every crash was
 //! UI Automation freeing the event's value right after our handler returned,
 //! and the handler frees nothing. The tray needs no property events anyway:
 //! icons are added and removed as structure changes. The registry watch refreshes
 //! cached images when Explorer replaces them; it is not a live NIM_MODIFY image
-//! source (issue #121): `muelle_shell::tray_feed` is.
+//! source (issue #121): `orange_shell::tray_feed` is.
 use super::Signal;
 use windows::{
     Win32::{
@@ -89,7 +89,7 @@ impl Client {
         // when Shell_TrayWnd itself exposes only its legacy, empty accessibility tree.
         unsafe {
             let taskbar =
-                muelle_shell::tray_feed::taskbar().ok_or_else(|| Error::from_hresult(E_FAIL))?;
+                orange_shell::tray_feed::taskbar().ok_or_else(|| Error::from_hresult(E_FAIL))?;
             let mut bridges = Vec::<isize>::new();
             let _ = EnumChildWindows(
                 Some(taskbar),
@@ -186,7 +186,7 @@ impl Client {
         // SAFETY: Only the real, currently bound button is invoked. No fabricated
         // callback message, keyboard focus changes or Explorer memory access.
         unsafe {
-            // The click belongs to Muelle, not the tray app. UIA invokes
+            // The click belongs to ORANGE, not the tray app. UIA invokes
             // through Explorer, so let Shell hand the user's temporary
             // foreground right to the actual callback owner. Without it, an
             // app that lives in the tray (closed to it) restores its window

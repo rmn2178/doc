@@ -173,7 +173,7 @@ fn native_paused_mascot_waits_for_bar_space_and_disposes_on_opt_out() -> Result<
 #[ignore = "Owned offscreen windows only; no real switcher, focus or system preferences"]
 fn native_focus_borrows_a_dock_card_only_while_it_runs() -> Result<()> {
     use crate::focus::{LENGTHS, Phase, Session};
-    use muelle_config::DockWidget;
+    use orange_config::DockWidget;
     let _queue = queue()?;
     let mut fixture = Fixture::new()?;
     let app = &mut fixture.app;

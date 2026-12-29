@@ -1,5 +1,5 @@
 [package]
-name = "muelle"
+name = "orange"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,11 +16,11 @@ winresource = "0.1"
 [dependencies]
 anyhow.workspace = true
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
-muelle-config.workspace = true
-muelle-core.workspace = true
-muelle-search.workspace = true
-muelle-shell.workspace = true
-muelle-weather = { path = "../../crates/muelle-weather" }
+orange-config.workspace = true
+orange-core.workspace = true
+orange-search.workspace = true
+orange-shell.workspace = true
+orange-weather = { path = "../../crates/orange-weather" }
 png = "0.18"
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls", "system-proxy"] }
 serde.workspace = true
@@ -89,5 +89,5 @@ windows = { workspace = true, features = [
 ] }
 
 [dev-dependencies]
-muelle-shell = { workspace = true, features = ["test-logs-to-stderr"] }
+orange-shell = { workspace = true, features = ["test-logs-to-stderr"] }
 windows = { workspace = true, features = ["Win32_System_Pipes", "Win32_System_ProcessStatus"] }

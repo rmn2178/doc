@@ -3,9 +3,9 @@
 use std::time::Instant;
 
 use anyhow::Result;
-use muelle_config::DockPosition;
-use muelle_core::{frame::DockEdge, layout::Rect, spring::Spring};
-use muelle_shell::{
+use orange_config::DockPosition;
+use orange_core::{frame::DockEdge, layout::Rect, spring::Spring};
+use orange_shell::{
     appbar::ABN_FULLSCREENAPP,
     system::{Monitor, monitor_at, monitor_rects, primary_monitor},
     taskbar, tracker,
@@ -310,7 +310,7 @@ impl App {
     }
 
     pub(super) fn refresh_display_ids(&mut self) {
-        let displays = muelle_shell::system::displays::connected();
+        let displays = orange_shell::system::displays::connected();
         self.display_ids = displays
             .into_iter()
             .map(|display| (display.monitor.screen, display.id))
@@ -361,13 +361,13 @@ impl App {
     /// Runs after a settings change and after the displays change (Windows+P,
     /// a monitor plugged in or out, a new arrangement).
     pub(super) fn apply_edge_settings(&mut self) {
-        let displays = muelle_shell::system::displays::connected();
+        let displays = orange_shell::system::displays::connected();
         self.display_ids = displays
             .iter()
             .map(|display| (display.monitor.screen, display.id.clone()))
             .collect();
         if let Some(id) = &self.config.dock_monitor {
-            self.dock_display = muelle_shell::system::displays::selected(&displays, id)
+            self.dock_display = orange_shell::system::displays::selected(&displays, id)
                 .or_else(primary_monitor)
                 .map(|monitor| monitor.screen);
         }
@@ -379,7 +379,7 @@ impl App {
         self.followed_display = remembered_display(self.followed_display, &monitors);
         let remembered = remembered_display(self.dock_display, &monitors);
         if remembered != self.dock_display {
-            muelle_shell::log::line(&format!(
+            orange_shell::log::line(&format!(
                 "pantallas: {}; el dock vuelve a la pantalla principal",
                 monitors.len()
             ));
@@ -416,7 +416,7 @@ impl App {
         if enabled && self.edge_watch.is_none() {
             self.edge_watch = EdgeWatch::start(self.input)
                 .inspect_err(|error| {
-                    muelle_shell::log::line(&format!("bordes de pantalla: {error:#}"))
+                    orange_shell::log::line(&format!("bordes de pantalla: {error:#}"))
                 })
                 .ok();
         } else if !enabled && self.edge_watch.take().is_some() {
@@ -529,7 +529,7 @@ impl App {
                 .as_ref()
                 .is_some_and(|stage| stage.key.screen != screen)
             {
-                muelle_shell::log::line(&format!(
+                orange_shell::log::line(&format!(
                     "el dock no pasa a la pantalla {},{}: {reason} (al frente: {})",
                     screen.left,
                     screen.top,
@@ -549,7 +549,7 @@ impl App {
             self.stop_mascot();
             self.weather_environment_changed(true);
             self.dock_display = Some(screen);
-            muelle_shell::log::line(&format!(
+            orange_shell::log::line(&format!(
                 "el dock pasa a la pantalla {},{} {}x{}",
                 screen.left,
                 screen.top,
@@ -727,7 +727,7 @@ impl App {
                     .map(super::Stage::strip),
             );
         }
-        muelle_shell::desktop_icons::keep_clear(strips);
+        orange_shell::desktop_icons::keep_clear(strips);
     }
 
     pub(super) fn update_fullscreen(&mut self) -> Result<()> {
@@ -769,7 +769,7 @@ impl App {
                 .and_then(|()| bar.set_visible(!bar_display_fullscreen))
             {
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("visibilidad de la barra superior: {error:#}"));
+                orange_shell::log::line(&format!("visibilidad de la barra superior: {error:#}"));
             }
             // Runs when a window comes to the front and once it stops moving:
             // its title bar must not open, or be dropped, under the bar.
@@ -783,7 +783,7 @@ impl App {
                 && tracker::visible_rect(front)
                     .is_some_and(|rect| rects_overlap(bar.bounds(), rect));
             if let Err(error) = bar.set_covered(&self.gfx, covered) {
-                muelle_shell::log::line(&format!("ocultación inteligente de la barra: {error:#}"));
+                orange_shell::log::line(&format!("ocultación inteligente de la barra: {error:#}"));
             }
             // The copies on the other displays, each for its own display.
             let front_rect = (self.config.menu_bar_smart_hide
@@ -803,7 +803,7 @@ impl App {
                         )
                     });
                 if let Err(error) = result {
-                    muelle_shell::log::line(&format!("barra superior en otra pantalla: {error:#}"));
+                    orange_shell::log::line(&format!("barra superior en otra pantalla: {error:#}"));
                 }
             }
             bar.sync_music_meter();
@@ -826,7 +826,7 @@ impl App {
             }
         }
         if fullscreen != self.fullscreen {
-            muelle_shell::log::line(&format!(
+            orange_shell::log::line(&format!(
                 "{} por pantalla completa (al frente: {})",
                 if fullscreen { "se oculta" } else { "vuelve" },
                 tracker::foreground_class()
@@ -879,7 +879,7 @@ impl App {
         // Updating an app name can fail transiently; it must never prevent
         // the dock or bar from returning after full-screen mode.
         if let Err(error) = self.update_menu_bar_app() {
-            eprintln!("muelle: nombre de la barra superior: {error:#}");
+            eprintln!("orange: nombre de la barra superior: {error:#}");
         }
         self.sync_companion();
         self.sync_weather();
@@ -901,7 +901,7 @@ impl App {
             match crate::desktop_corner::DesktopCorner::create() {
                 Ok(corner) => self.desktop_corner = Some(corner),
                 Err(error) => {
-                    muelle_shell::log::line(&format!("esquina mostrar escritorio: {error:#}"));
+                    orange_shell::log::line(&format!("esquina mostrar escritorio: {error:#}"));
                     return;
                 }
             }
@@ -909,7 +909,7 @@ impl App {
         if let Some(corner) = &mut self.desktop_corner
             && let Err(error) = corner.sync(monitor.screen, monitor.scale, visible)
         {
-            muelle_shell::log::line(&format!("esquina mostrar escritorio: {error:#}"));
+            orange_shell::log::line(&format!("esquina mostrar escritorio: {error:#}"));
         }
     }
 

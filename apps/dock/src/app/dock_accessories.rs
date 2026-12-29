@@ -8,8 +8,8 @@
 use std::sync::Arc;
 
 use anyhow::Result;
-use muelle_config::DockWidget;
-use muelle_shell::accessories::{Snapshot, State as ReaderState};
+use orange_config::DockWidget;
+use orange_shell::accessories::{Snapshot, State as ReaderState};
 use windows::Win32::{
     Foundation::{HWND, POINT},
     UI::WindowsAndMessaging::{KillTimer, SetTimer},
@@ -102,7 +102,7 @@ impl App {
             // The run of cards changes length; a drag holds it as it was.
             self.clock.drag = None;
             if let Err(error) = self.refresh_dock() {
-                muelle_shell::log::line(&format!("tarjeta de accesorios: {error:#}"));
+                orange_shell::log::line(&format!("tarjeta de accesorios: {error:#}"));
             }
         } else {
             self.sync_dock_accessories_card();
@@ -131,7 +131,7 @@ impl App {
             self.dock_accessories.monitor =
                 Monitor::new(self.input.0 as isize, STATUS_ACCESSORIES_CHANGED, watched)
                     .inspect_err(|error| {
-                        muelle_shell::log::line(&format!("accesorios del dock: {error:#}"));
+                        orange_shell::log::line(&format!("accesorios del dock: {error:#}"));
                     })
                     .ok();
         }
@@ -198,7 +198,7 @@ impl App {
                     revision: self.dock_accessories.revision,
                     language: strings::language(),
                     temperature_unit: self.config.weather_temperature_unit,
-                    style: muelle_config::WeatherStyle::Glass,
+                    style: orange_config::WeatherStyle::Glass,
                 })
             })
             .filter(|key| key.visible_bounds().is_some());
@@ -219,7 +219,7 @@ impl App {
         if let Err(error) = result {
             self.suspend_dock_accessories();
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("tarjeta de accesorios: {error:#}"));
+            orange_shell::log::line(&format!("tarjeta de accesorios: {error:#}"));
             return;
         }
         if !moved {
@@ -327,8 +327,8 @@ impl App {
                 }));
             }
             CMD_HIDE => {
-                muelle_config::update_preferences(
-                    &muelle_config::default_path(),
+                orange_config::update_preferences(
+                    &orange_config::default_path(),
                     serde_json::Map::from_iter([("dockAccessories".to_owned(), false.into())]),
                 )?;
                 self.config.dock_accessories = false;

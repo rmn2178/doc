@@ -34,7 +34,7 @@ pub struct EditableTextBrush {
 /// The interface font: Segoe UI Variable on Windows 11, Segoe UI on
 /// Windows 10, which does not have it.
 pub(super) fn text_font() -> windows::core::PCWSTR {
-    if muelle_shell::system::is_windows_11() {
+    if orange_shell::system::is_windows_11() {
         w!("Segoe UI Variable Text")
     } else {
         w!("Segoe UI")

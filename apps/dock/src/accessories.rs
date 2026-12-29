@@ -21,8 +21,8 @@ use std::{
 };
 
 use anyhow::{Context, Result, bail, ensure};
-use muelle_shell::accessories::{Snapshot, State};
-use muelle_shell::worker_job::WorkerJob;
+use orange_shell::accessories::{Snapshot, State};
+use orange_shell::worker_job::WorkerJob;
 use serde::{Deserialize, Serialize};
 use windows::Win32::{
     Foundation::{HANDLE, HWND, INVALID_HANDLE_VALUE, LPARAM, WPARAM},
@@ -149,14 +149,14 @@ impl Monitor {
         });
         let background = shared.clone();
         thread::Builder::new()
-            .name("muelle-accessories".into())
+            .name("orange-accessories".into())
             .spawn(move || {
                 if background.alive.load(Ordering::Acquire)
                     && let Err(error) = read_worker(&background)
                     && background.alive.load(Ordering::Acquire)
                     && !background.timed_out.load(Ordering::Acquire)
                 {
-                    muelle_shell::log::line(&format!(
+                    orange_shell::log::line(&format!(
                         "accessory reader failed: {}",
                         diagnostic(&format!("{error:#}"))
                     ));
@@ -236,7 +236,7 @@ unsafe extern "system" fn expired(context: *mut std::ffi::c_void, _: bool) {
     let shared = unsafe { &*context.cast::<Shared>() };
     shared.timed_out.store(true, Ordering::Release);
     if shared.alive.load(Ordering::Acquire) {
-        muelle_shell::log::line("accessory reader exceeded its response deadline or exited");
+        orange_shell::log::line("accessory reader exceeded its response deadline or exited");
         shared.failed();
     }
     shared.kill();
@@ -303,7 +303,7 @@ fn read_worker(shared: &Arc<Shared>) -> Result<()> {
             }
             Frame::Diagnostic(message) => {
                 ensure!(message.len() <= 512, "oversized accessory diagnostic");
-                muelle_shell::log::line(&format!("accessories: {}", diagnostic(&message)));
+                orange_shell::log::line(&format!("accessories: {}", diagnostic(&message)));
             }
             Frame::Failed(message) => {
                 ensure!(message.len() <= 512, "oversized accessory failure");

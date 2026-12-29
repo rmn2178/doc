@@ -60,8 +60,8 @@ pub enum TransportGlyph {
 }
 
 use anyhow::{Context, Result};
-use muelle_core::frame::DockEdge;
-use muelle_shell::{icons::IconImage, system::icon_font};
+use orange_core::frame::DockEdge;
+use orange_shell::{icons::IconImage, system::icon_font};
 use windows::{
     Foundation::Size,
     Graphics::DirectX::{DirectXAlphaMode, DirectXPixelFormat},

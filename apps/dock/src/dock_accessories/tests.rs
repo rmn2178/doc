@@ -5,9 +5,9 @@ use crate::{
     weather::{Card, Key, Placement, Sizes, card_spans},
 };
 use anyhow::Result;
-use muelle_config::DockWidget;
-use muelle_core::frame::DockEdge;
-use muelle_shell::accessories::{Device, Kind, Snapshot, State};
+use orange_config::DockWidget;
+use orange_core::frame::DockEdge;
+use orange_shell::accessories::{Device, Kind, Snapshot, State};
 use windows::Win32::{
     Foundation::RECT,
     System::WinRT::{
@@ -79,7 +79,7 @@ fn with_too_many_the_card_shows_the_lowest_and_the_menu_all() {
 }
 
 /// Builds every layout, along the bottom and on a side Dock, dark and light, with
-/// the real renderer on windows off the screen. With `MUELLE_ACCESSORIES_SHOT`
+/// the real renderer on windows off the screen. With `ORANGE_ACCESSORIES_SHOT`
 /// set they stay a moment to be captured.
 #[test]
 #[ignore = "native: creates windows"]
@@ -135,7 +135,7 @@ fn native_accessory_cards_draw_every_layout() -> Result<()> {
                     },
                     scale: 1.5,
                     revision: 0,
-                    language: muelle_config::Language::Es,
+                    language: orange_config::Language::Es,
                     temperature_unit: Default::default(),
                     style: Default::default(),
                 };
@@ -145,7 +145,7 @@ fn native_accessory_cards_draw_every_layout() -> Result<()> {
     }
     assert_eq!(cards.len(), 20);
 
-    if std::env::var_os("MUELLE_ACCESSORIES_SHOT").is_some() {
+    if std::env::var_os("ORANGE_ACCESSORIES_SHOT").is_some() {
         let until = std::time::Instant::now() + std::time::Duration::from_secs(6);
         while std::time::Instant::now() < until {
             let mut msg = MSG::default();

@@ -3,9 +3,9 @@
 use std::{env, path::Path};
 
 use anyhow::{Context, Result};
-use muelle_config::{Config, DockGroup, MenuBarIcon};
-use muelle_core::roster::{Group, Roster};
-use muelle_shell::{
+use orange_config::{Config, DockGroup, MenuBarIcon};
+use orange_core::roster::{Group, Roster};
+use orange_shell::{
     pins::taskbar_pins,
     system::{monitor_at, monitor_rects, primary_monitor},
     tracker::{self, normalize_id},
@@ -28,7 +28,7 @@ pub(super) fn explorer_id() -> String {
 
 fn is_legacy_explorer_pin(id: &str) -> bool {
     id.strip_prefix("shell:AppsFolder\\")
-        .is_some_and(|aumid| aumid.eq_ignore_ascii_case(muelle_shell::pins::EXPLORER_APP_ID))
+        .is_some_and(|aumid| aumid.eq_ignore_ascii_case(orange_shell::pins::EXPLORER_APP_ID))
 }
 
 /// Replaces any `shell:AppsFolder\Microsoft.Windows.Explorer` pin imported by
@@ -67,8 +67,8 @@ fn migrate_legacy_explorer_pin(config: &mut Config, roster: &mut Roster) -> (boo
 /// Saved settings or, on first launch, the defaults with the apps pinned to
 /// the Windows taskbar.
 pub(super) fn load_config() -> Config {
-    let path = muelle_config::default_path();
-    match muelle_config::load(&path) {
+    let path = orange_config::default_path();
+    match orange_config::load(&path) {
         Ok(Some(config)) => config,
         Ok(None) => {
             let pins = taskbar_pins();
@@ -77,18 +77,18 @@ pub(super) fn load_config() -> Config {
                 taskbar_pins: Some(pins),
                 ..Config::default()
             };
-            match muelle_config::update(&path, |saved| Ok(saved.unwrap_or_else(|| config.clone())))
+            match orange_config::update(&path, |saved| Ok(saved.unwrap_or_else(|| config.clone())))
             {
                 Ok(saved) => saved,
                 Err(error) => {
-                    eprintln!("muelle: {error}");
+                    eprintln!("orange: {error}");
                     config
                 }
             }
         }
         Err(error) => {
             // Do not overwrite it; the user may want to repair the file.
-            eprintln!("muelle: {error}; se usan los valores por defecto");
+            eprintln!("orange: {error}; se usan los valores por defecto");
             Config::default()
         }
     }
@@ -129,8 +129,8 @@ pub(super) fn roster_from(config: &Config) -> Roster {
 }
 
 pub(super) fn save_settings(roster: &Roster, config: &Config) {
-    if let Err(error) = save_dock_config(&muelle_config::default_path(), roster, config, false) {
-        eprintln!("muelle: {error}");
+    if let Err(error) = save_dock_config(&orange_config::default_path(), roster, config, false) {
+        eprintln!("orange: {error}");
     }
 }
 
@@ -140,7 +140,7 @@ pub(super) fn save_dock_config(
     config: &Config,
     toggle_hide: bool,
 ) -> Result<Config> {
-    let saved = muelle_config::update(path, |saved| {
+    let saved = orange_config::update(path, |saved| {
         let mut saved = saved.unwrap_or_else(|| config.clone());
         saved.pinned = roster.pinned().to_vec();
         saved.groups = roster
@@ -165,12 +165,12 @@ pub(super) fn save_dock_config(
 /// Persists only the dock-owned `pinned_folders` list without overwriting
 /// preferences owned by Settings.
 pub(super) fn save_pinned_folders(config: &Config) {
-    if let Err(error) = muelle_config::update(&muelle_config::default_path(), |saved| {
+    if let Err(error) = orange_config::update(&orange_config::default_path(), |saved| {
         let mut saved = saved.unwrap_or_else(|| config.clone());
         saved.pinned_folders.clone_from(&config.pinned_folders);
         Ok(saved)
     }) {
-        eprintln!("muelle: {error}");
+        eprintln!("orange: {error}");
     }
 }
 
@@ -181,8 +181,8 @@ pub(super) fn save_tray_order(config: &Config) {
         "menuBarTrayOrder".to_owned(),
         serde_json::Value::from_iter(order),
     )]);
-    if let Err(error) = muelle_config::update_preferences(&muelle_config::default_path(), patch) {
-        muelle_shell::log::line(&format!("orden de la bandeja: {error:#}"));
+    if let Err(error) = orange_config::update_preferences(&orange_config::default_path(), patch) {
+        orange_shell::log::line(&format!("orden de la bandeja: {error:#}"));
     }
 }
 
@@ -199,7 +199,7 @@ pub(super) fn fixed_item_preference(role: Role) -> Option<&'static str> {
 pub(super) fn hide_fixed_item(path: &std::path::Path, role: Role) -> Result<Config> {
     let key = fixed_item_preference(role).context("el elemento no es un acceso fijo")?;
     let patch = serde_json::Map::from_iter([(key.to_owned(), serde_json::Value::Bool(false))]);
-    Ok(muelle_config::update_preferences(path, patch)?)
+    Ok(orange_config::update_preferences(path, patch)?)
 }
 
 impl App {
@@ -208,7 +208,7 @@ impl App {
         self.close_preview();
         self.close_group_view();
         self.close_folder_stack();
-        let Ok(Some(saved)) = muelle_config::load(&muelle_config::default_path()) else {
+        let Ok(Some(saved)) = orange_config::load(&orange_config::default_path()) else {
             return Ok(());
         };
         self.apply_saved_config(saved)
@@ -268,7 +268,7 @@ impl App {
         if config.mascot_design != self.config.mascot_design {
             // What is out wears the old design; `refresh` brings the new one.
             crate::mascot::custom::set(config.mascot_design.as_ref());
-            if config.mascot_character == muelle_config::MascotCharacter::Custom {
+            if config.mascot_character == orange_config::MascotCharacter::Custom {
                 self.suspend_companion();
             }
         }
@@ -278,7 +278,7 @@ impl App {
         if !config.genie {
             self.restore_transitions();
             self.snapshots.clear();
-            muelle_shell::screen::release_capture_cache();
+            orange_shell::screen::release_capture_cache();
         }
         let hiding_changed = config.auto_hide != self.config.auto_hide
             || config.smart_hide != self.config.smart_hide;
@@ -357,19 +357,19 @@ impl App {
         save_settings(&self.roster, &self.config);
         // Settings owns this preference: only it changes on disk.
         if enable_pin_explorer
-            && let Err(error) = muelle_config::update(&muelle_config::default_path(), |saved| {
+            && let Err(error) = orange_config::update(&orange_config::default_path(), |saved| {
                 let mut saved = saved.unwrap_or_else(|| self.config.clone());
                 saved.pin_explorer = true;
                 Ok(saved)
             })
         {
-            eprintln!("muelle: {error}");
+            eprintln!("orange: {error}");
         }
     }
 
     pub(super) fn toggle_hiding(&mut self) -> Result<()> {
         let saved = save_dock_config(
-            &muelle_config::default_path(),
+            &orange_config::default_path(),
             &self.roster,
             &self.config,
             true,
@@ -455,7 +455,7 @@ impl App {
                 self.config.menu_bar_auto_hide,
                 widgets,
             )
-            .inspect_err(|error| eprintln!("muelle: barra superior: {error:#}"))
+            .inspect_err(|error| eprintln!("orange: barra superior: {error:#}"))
             .ok();
         }
         if let Some(bar) = &mut self.menubar {
@@ -510,15 +510,15 @@ impl App {
                     let toasts = self
                         .app_badges
                         .as_ref()
-                        .map_or_else(Default::default, muelle_shell::app_badges::Watch::toasts);
+                        .map_or_else(Default::default, orange_shell::app_badges::Watch::toasts);
                     let silenced = self
                         .quiet
                         .as_ref()
-                        .is_some_and(muelle_shell::quiet::Watch::is_silenced);
+                        .is_some_and(orange_shell::quiet::Watch::is_silenced);
                     bar.set_notifications(&self.gfx, toasts, silenced)
                 });
             if let Err(error) = applied {
-                eprintln!("muelle: barra superior: {error:#}");
+                eprintln!("orange: barra superior: {error:#}");
             }
         }
         // Whether the bar reads them for the Dock too is known only now.
@@ -546,13 +546,13 @@ impl App {
             Vec::new()
         };
         if let Err(error) = bar.set_displays(&self.gfx, &displays) {
-            muelle_shell::log::line(&format!("barra superior en otras pantallas: {error:#}"));
+            orange_shell::log::line(&format!("barra superior en otras pantallas: {error:#}"));
         }
     }
 
     /// Shows the name of the app in front, as the macOS menu bar does.
     pub(super) fn update_menu_bar_app(&mut self) -> Result<()> {
-        // One of Muelle's own menus holds the focus: the app in front, whose
+        // One of ORANGE's own menus holds the focus: the app in front, whose
         // name stays up as on macOS, has not changed.
         if self.menubar.is_none() || self.menu_open {
             return Ok(());
@@ -621,8 +621,8 @@ fn dock_geometry_only(previous: &Config, next: &Config) -> bool {
 mod dock_preferences_tests {
     use super::super::visibility::rects_overlap;
     use super::*;
-    use muelle_config::DockDensity;
-    use muelle_core::{
+    use orange_config::DockDensity;
+    use orange_core::{
         layout::{ItemKind, Metrics, layout},
         spring::Spring,
     };
@@ -651,7 +651,7 @@ mod dock_preferences_tests {
         next.menu_bar = !previous.menu_bar;
         assert!(!dock_geometry_only(&previous, &next));
         next.menu_bar = previous.menu_bar;
-        next.appearance = muelle_config::Appearance::Dark;
+        next.appearance = orange_config::Appearance::Dark;
         assert!(!dock_geometry_only(&previous, &next));
     }
 
@@ -660,7 +660,7 @@ mod dock_preferences_tests {
         for (auto_hide, smart_hide) in [(false, false), (true, false), (false, true), (true, true)]
         {
             let path = std::env::temp_dir().join(format!(
-                "muelle-hide-menu-{}-{auto_hide}-{smart_hide}.json",
+                "orange-hide-menu-{}-{auto_hide}-{smart_hide}.json",
                 std::process::id()
             ));
             let config = Config {
@@ -669,7 +669,7 @@ mod dock_preferences_tests {
                 icon_size: 64,
                 ..Config::default()
             };
-            muelle_config::save(&path, &config)?;
+            orange_config::save(&path, &config)?;
             let snapshot = Config::default(); // The latest saved choice wins over a stale view.
             let saved = save_dock_config(&path, &Roster::default(), &snapshot, true)?;
             assert_eq!(
@@ -756,19 +756,19 @@ mod dock_preferences_tests {
             }
         }
         let file = Fixture(env::temp_dir().join(format!(
-            "muelle-fixed-shortcuts-{}.json",
+            "orange-fixed-shortcuts-{}.json",
             std::process::id()
         )));
         let initial = Config {
             pinned: vec!["editor".into()],
-            pinned_folders: vec![muelle_config::PinnedFolder {
+            pinned_folders: vec![orange_config::PinnedFolder {
                 path: "C:\\Projects".into(),
                 ..Default::default()
             }],
             mascot: false,
             ..Config::default()
         };
-        muelle_config::save(&file.0, &initial)?;
+        orange_config::save(&file.0, &initial)?;
         let downloads = hide_fixed_item(&file.0, Role::Folder)?;
         assert!(!downloads.show_downloads);
         assert!(downloads.show_trash && downloads.show_start);
@@ -875,7 +875,7 @@ mod dock_preferences_tests {
 
     #[test]
     fn auto_hide_presets_are_ordered_and_new_docks_start_fast() {
-        use muelle_config::DockAutoHideSpeed;
+        use orange_config::DockAutoHideSpeed;
         let progress = |speed: DockAutoHideSpeed| {
             let mut spring = Spring::at(1.0, speed.omega());
             spring.target = 0.0;

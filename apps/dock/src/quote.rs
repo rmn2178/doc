@@ -1,7 +1,7 @@
 //! The user's own phrases (issue #320), in the menu bar and in a Dock card:
 //! which one shows now, and when the next one follows.
 
-use muelle_config::{Config, QuoteChange};
+use orange_config::{Config, QuoteChange};
 use windows::Win32::System::SystemInformation::GetLocalTime;
 
 use crate::menubar::days_from_civil;

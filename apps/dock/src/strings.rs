@@ -4,8 +4,8 @@
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use muelle_config::Language;
-use muelle_shell::system::{UiLanguage, ui_language};
+use orange_config::Language;
+use orange_shell::system::{UiLanguage, ui_language};
 
 mod ar;
 mod bn;
@@ -66,7 +66,7 @@ pub struct Strings {
     pub usage_updated: &'static str,
     pub usage_used: &'static str,
     pub media_title: &'static str,
-    /// The island's label for Muelle's own player with no track yet.
+    /// The island's label for ORANGE's own player with no track yet.
     pub media_idle: &'static str,
     pub media_no_output: &'static str,
     pub media_no_progress: &'static str,
@@ -131,7 +131,7 @@ pub struct Strings {
     pub jump_tasks: &'static str,
     pub system_about: &'static str,
     pub system_windows_settings: &'static str,
-    pub system_muelle_settings: &'static str,
+    pub system_orange_settings: &'static str,
     pub system_force_quit_app: &'static str,
     pub system_force_quit: &'static str,
     pub system_no_apps: &'static str,

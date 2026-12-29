@@ -7,7 +7,7 @@
 use std::rc::Rc;
 
 use anyhow::Result;
-use muelle_config::DockWidget;
+use orange_config::DockWidget;
 use windows::Win32::{
     Foundation::{HWND, LPARAM, POINT, WPARAM},
     UI::WindowsAndMessaging::{KillTimer, PostMessageW, SetTimer, WindowFromPoint},
@@ -81,7 +81,7 @@ impl App {
             && let Err(error) = bar.tick(&self.gfx)
         {
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("barra superior (uso de IA): {error:#}"));
+            orange_shell::log::line(&format!("barra superior (uso de IA): {error:#}"));
         }
         self.take_bar_cue();
         self.update_dock_usage()
@@ -151,7 +151,7 @@ impl App {
                     revision: self.dock_usage.revision,
                     language: strings::language(),
                     temperature_unit: self.config.weather_temperature_unit,
-                    style: muelle_config::WeatherStyle::Glass,
+                    style: orange_config::WeatherStyle::Glass,
                 })
             })
             .filter(|key| key.visible_bounds().is_some());
@@ -173,7 +173,7 @@ impl App {
         if let Err(error) = result {
             self.suspend_dock_usage();
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("tarjeta de uso de IA: {error:#}"));
+            orange_shell::log::line(&format!("tarjeta de uso de IA: {error:#}"));
             return;
         }
         if !moved {
@@ -197,7 +197,7 @@ impl App {
             && let Err(error) = popup.update(&self.gfx, context, &reading)
         {
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("panel de uso de IA: {error:#}"));
+            orange_shell::log::line(&format!("panel de uso de IA: {error:#}"));
             self.close_dock_usage_popup();
         }
     }
@@ -316,7 +316,7 @@ impl App {
             Ok(popup) => self.dock_usage.popup = Some(popup),
             Err(error) => {
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("abrir panel de uso de IA: {error:#}"));
+                orange_shell::log::line(&format!("abrir panel de uso de IA: {error:#}"));
             }
         }
         self.render()
@@ -426,8 +426,8 @@ impl App {
                 }));
             }
             CMD_HIDE => {
-                muelle_config::update_preferences(
-                    &muelle_config::default_path(),
+                orange_config::update_preferences(
+                    &orange_config::default_path(),
                     serde_json::Map::from_iter([("dockUsage".to_owned(), false.into())]),
                 )?;
                 self.config.dock_usage = false;

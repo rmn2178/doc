@@ -2,7 +2,7 @@
 //! and from which microphone, and the power mode, as macOS's menu bar does.
 //! Everything is read when the menu opens; nothing runs in between.
 
-use muelle_shell::{
+use orange_shell::{
     audio_devices::{self, Device, Flow},
     power_mode::{self, PowerMode},
 };
@@ -101,7 +101,7 @@ pub(super) fn show(
                 point: (anchor.x, anchor.y),
             };
             if let Err(error) = shell_work::dispatch(page) {
-                eprintln!("muelle: operación no iniciada: {error:#}");
+                eprintln!("orange: operación no iniciada: {error:#}");
             }
         }
         SETTINGS => open(kind),
@@ -117,14 +117,14 @@ pub(super) fn show(
                 return;
             };
             if !power_mode::set_saver(!saver.enabled) {
-                muelle_shell::log::line("cambiar el ahorro de batería: Windows no lo aceptó");
+                orange_shell::log::line("cambiar el ahorro de batería: Windows no lo aceptó");
                 shell_work::notify_not_started();
             }
         }
         command if command >= MODE => {
             let mode = PowerMode::ALL.get((command - MODE) as usize);
             if !mode.is_some_and(|&mode| power_mode::set(mode)) {
-                muelle_shell::log::line("cambiar el modo de energía: Windows no lo aceptó");
+                orange_shell::log::line("cambiar el modo de energía: Windows no lo aceptó");
                 shell_work::notify_not_started();
             }
         }
@@ -137,7 +137,7 @@ pub(super) fn show(
             if let Some(id) = id
                 && let Err(error) = audio_devices::set_default(&id)
             {
-                muelle_shell::log::line(&format!("cambiar el dispositivo de sonido: {error}"));
+                orange_shell::log::line(&format!("cambiar el dispositivo de sonido: {error}"));
                 shell_work::notify_not_started();
             }
         }
@@ -149,14 +149,14 @@ fn open(kind: StatusMenu) {
     open_page(match kind {
         StatusMenu::Sound => "ms-settings:sound",
         StatusMenu::Power => "ms-settings:powersleep",
-        // Its settings are Muelle's own.
+        // Its settings are ORANGE's own.
         StatusMenu::Quotes => return,
     });
 }
 
 fn open_page(page: &str) {
     if let Err(error) = shell_work::dispatch(ShellAction::Open { id: page.into() }) {
-        eprintln!("muelle: operación no iniciada: {error:#}");
+        eprintln!("orange: operación no iniciada: {error:#}");
     }
 }
 

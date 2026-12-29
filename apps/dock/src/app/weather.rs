@@ -10,11 +10,11 @@ use crate::{
     weather::{self, Card, Key, Model, glyph},
 };
 use anyhow::Result;
-use muelle_config::{
+use orange_config::{
     DockWidget, Language, WeatherCity, WeatherLocation, WeatherLocationMode, WeatherTemperatureUnit,
 };
-use muelle_shell::{power, status};
-use muelle_weather::{Coordinates, Demand, Forecast, Refresh, Ticket};
+use orange_shell::{power, status};
+use orange_weather::{Coordinates, Demand, Forecast, Refresh, Ticket};
 use std::{
     cell::Cell,
     sync::{Arc, Mutex, atomic::Ordering},
@@ -55,13 +55,13 @@ fn windows_weather_timezone() -> Option<String> {
 }
 
 fn disable_weather(path: &std::path::Path) -> Result<()> {
-    muelle_config::update_preferences(
+    orange_config::update_preferences(
         path,
         serde_json::Map::from_iter([("weather".to_owned(), serde_json::Value::Bool(false))]),
     )?;
     Ok(())
 }
-type Mailbox = Arc<Mutex<Option<(Ticket, std::result::Result<Forecast, muelle_weather::Error>)>>>;
+type Mailbox = Arc<Mutex<Option<(Ticket, std::result::Result<Forecast, orange_weather::Error>)>>>;
 type LocationMailbox = Arc<
     Mutex<
         Option<(
@@ -91,7 +91,7 @@ pub(super) struct State {
     location_attempted: bool,
     // Lazy circuit/cache survives toggles; only the single bounded
     // worker locks it. Rendering never waits on network or disk.
-    router: Arc<Mutex<Option<muelle_weather::Router>>>,
+    router: Arc<Mutex<Option<orange_weather::Router>>>,
     pub(super) card: Option<Card>,
     pub(super) popup: Option<weather::popup::Popup>,
     network: Option<status::NetworkWatch>,
@@ -211,7 +211,7 @@ impl App {
             && let Err(error) = bar.set_weather(&self.gfx, weather)
         {
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("clima en la barra superior: {error:#}"));
+            orange_shell::log::line(&format!("clima en la barra superior: {error:#}"));
         }
     }
 
@@ -407,7 +407,7 @@ impl App {
             self.suspend_weather_view();
             self.weather.view_retry = Some(now + Duration::from_secs(60));
             crate::recovery::graphics_error(&error);
-            muelle_shell::log::line(&format!("posición del clima: {error:#}"));
+            orange_shell::log::line(&format!("posición del clima: {error:#}"));
             self.arm_weather(self.weather.view_retry);
             return false;
         }
@@ -427,7 +427,7 @@ impl App {
                 self.suspend_weather_view();
                 self.weather.view_retry = Some(now + Duration::from_secs(60));
                 crate::recovery::graphics_error(&error);
-                muelle_shell::log::line(&format!("tarjeta del clima: {error:#}"));
+                orange_shell::log::line(&format!("tarjeta del clima: {error:#}"));
                 self.arm_weather(self.weather.view_retry);
                 return false;
             }
@@ -540,7 +540,7 @@ impl App {
             // if PostMessage failed, or show unavailable without spawning a
             // second worker while the original still owns its request.
             work.deadline = None;
-            muelle_shell::log::line(
+            orange_shell::log::line(
                 "clima: respuesta pendiente tras 15 s; se conserva un único trabajador",
             );
             self.weather.failed = true;
@@ -564,7 +564,7 @@ impl App {
             let automatic = self.config.weather_location_mode == WeatherLocationMode::Auto;
             let target = self.input.0 as isize;
             let spawned = thread::Builder::new()
-                .name("muelle-weather".into())
+                .name("orange-weather".into())
                 .spawn(move || {
                     power::set_thread_efficiency(true);
                     // Client, DNS, TLS, body validation and parsing all stay here.
@@ -576,21 +576,21 @@ impl App {
                         if slot.is_none() {
                             let cache = std::env::var_os("LOCALAPPDATA").map(|dir| {
                                 std::path::PathBuf::from(dir)
-                                    .join("Muelle")
+                                    .join("ORANGE")
                                     .join("weather-providers.json")
                             });
-                            *slot = Some(muelle_weather::Router::new(cache));
+                            *slot = Some(orange_weather::Router::new(cache));
                         }
                         // Automatic mode follows Windows' configured zone.
                         // Manual cities must use their own zone, never the PC's.
                         let timezone =
                             timezone.or_else(|| automatic.then(windows_weather_timezone).flatten());
                         slot.as_mut()
-                            .ok_or(muelle_weather::Error::Payload("weather router unavailable"))?
+                            .ok_or(orange_weather::Error::Payload("weather router unavailable"))?
                             .fetch(ticket.coordinates(), timezone.as_deref(), |diagnostic| {
                                 if diagnostic.code != "ready" || diagnostic.provider != "open_meteo"
                                 {
-                                    muelle_shell::log::line(&format!(
+                                    orange_shell::log::line(&format!(
                                         "clima: proveedor={} estado={} http={}",
                                         diagnostic.provider,
                                         diagnostic.code,
@@ -602,7 +602,7 @@ impl App {
                             })
                     })();
                     if let Err(error) = &result {
-                        muelle_shell::log::line(&format!(
+                        orange_shell::log::line(&format!(
                             "clima: consulta fallida ({}, {} ms)",
                             error.diagnostic_code(),
                             started.elapsed().as_millis()
@@ -618,11 +618,11 @@ impl App {
                     }
                 });
             if spawned.is_err() {
-                muelle_shell::log::line("clima: no se pudo iniciar el trabajador");
+                orange_shell::log::line("clima: no se pudo iniciar el trabajador");
                 self.weather.pending = None;
                 self.weather.service.finish(
                     ticket,
-                    Err(muelle_weather::Error::Payload("worker unavailable")),
+                    Err(orange_weather::Error::Payload("worker unavailable")),
                     Instant::now(),
                 );
                 self.weather.failed = true;
@@ -645,7 +645,7 @@ impl App {
         let language = crate::strings::language();
         let target = self.input.0 as isize;
         let spawned = thread::Builder::new()
-            .name("muelle-weather-locate".into())
+            .name("orange-weather-locate".into())
             .spawn(move || {
                 power::set_thread_efficiency(true);
                 let result = locate::detect_windows_location(language);
@@ -661,7 +661,7 @@ impl App {
             });
         if spawned.is_err() {
             self.weather.location_pending = false;
-            muelle_shell::log::line("clima: no se pudo iniciar la detección de ubicación");
+            orange_shell::log::line("clima: no se pudo iniciar la detección de ubicación");
         }
     }
 
@@ -690,16 +690,16 @@ impl App {
                 }
                 self.config.weather_location = Some(fix.location);
                 self.config.weather_auto_city = fix.city.clone();
-                if let Err(error) = locate::save_auto_location(&muelle_config::default_path(), &fix)
+                if let Err(error) = locate::save_auto_location(&orange_config::default_path(), &fix)
                 {
-                    muelle_shell::log::line(&format!(
+                    orange_shell::log::line(&format!(
                         "clima: no se pudo guardar la ubicación automática: {error:#}"
                     ));
                 }
                 self.sync_weather();
             }
             Err(error) => {
-                muelle_shell::log::line(&format!(
+                orange_shell::log::line(&format!(
                     "clima: ubicación automática no disponible ({})",
                     error.code()
                 ));
@@ -852,8 +852,8 @@ impl App {
         items.extend([
             MenuItem::Separator,
             MenuItem::action(SETTINGS, text.settings),
-            MenuItem::action(SOURCE, muelle_weather::ATTRIBUTION),
-            MenuItem::action(MET_SOURCE, muelle_weather::MET_ATTRIBUTION),
+            MenuItem::action(SOURCE, orange_weather::ATTRIBUTION),
+            MenuItem::action(MET_SOURCE, orange_weather::MET_ATTRIBUTION),
             MenuItem::Separator,
             MenuItem::action(DISABLE, text.disable),
         ]);
@@ -877,14 +877,14 @@ impl App {
         point: POINT,
     ) -> Result<Option<Outside>> {
         Ok(match command {
-            SOURCE => Some(Outside::Open(muelle_weather::ATTRIBUTION_URL.into())),
-            MET_SOURCE => Some(Outside::Open(muelle_weather::MET_ATTRIBUTION_URL.into())),
+            SOURCE => Some(Outside::Open(orange_weather::ATTRIBUTION_URL.into())),
+            MET_SOURCE => Some(Outside::Open(orange_weather::MET_ATTRIBUTION_URL.into())),
             SETTINGS => Some(Outside::OpenSettings {
                 page: crate::shell_work::SettingsPage::Weather,
                 point,
             }),
             DISABLE => {
-                disable_weather(&muelle_config::default_path())?;
+                disable_weather(&orange_config::default_path())?;
                 self.config.weather = false;
                 self.sync_weather();
                 self.refresh_dock()?;

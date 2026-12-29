@@ -1,5 +1,5 @@
 //! Hears of a minimize before Windows hides the window (issue #249), through
-//! `muelle_hook.dll` (`crates/muelle-hook`), installed next to `muelle.exe`.
+//! `orange_hook.dll` (`crates/orange-hook`), installed next to `orange.exe`.
 //!
 //! With the genie on, a window vanishes the instant it minimizes, and the
 //! minimize event only comes afterwards: until the stand-in shows, the
@@ -57,7 +57,7 @@ use windows::{
     core::{HSTRING, s, w},
 };
 
-const DLL: &str = "muelle_hook.dll";
+const DLL: &str = "orange_hook.dll";
 /// Tells the hook's thread that a new list of windows waits in its channel.
 const FOLLOW: u32 = WM_APP;
 
@@ -81,12 +81,12 @@ fn is_game(image: &str) -> bool {
     GAME_FOLDERS.iter().any(|folder| image.contains(folder))
 }
 
-/// The message `muelle_cbt_proc` sends the dock's window: `wParam` is the
+/// The message `orange_cbt_proc` sends the dock's window: `wParam` is the
 /// window about to minimize.
 pub fn message() -> u32 {
     static MESSAGE: OnceLock<u32> = OnceLock::new();
     // SAFETY: Registers a constant name.
-    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("Muelle.PreMinimize")) })
+    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("ORANGE.PreMinimize")) })
 }
 
 struct Worker {
@@ -114,8 +114,8 @@ pub fn follow(windows: impl Iterator<Item = isize>) {
                 .map(|exe| exe.with_file_name(DLL))
                 .filter(|path| path.is_file())
             else {
-                muelle_shell::log::line(
-                    "genio: falta muelle_hook.dll; solo el evento de minimizar",
+                orange_shell::log::line(
+                    "genio: falta orange_hook.dll; solo el evento de minimizar",
                 );
                 return;
             };
@@ -164,7 +164,7 @@ fn start(path: &Path) -> Option<Worker> {
     let (sender, started) = mpsc::channel();
     let (lists, received) = mpsc::channel();
     let handle = thread::Builder::new()
-        .name("muelle-minimize-hook".into())
+        .name("orange-minimize-hook".into())
         .spawn(move || run(&path, &sender, &received))
         .ok()?;
     match started.recv() {
@@ -185,18 +185,18 @@ fn start(path: &Path) -> Option<Worker> {
 /// message loop (where 32-bit programs' calls arrive) until told to quit.
 fn run(path: &Path, started: &mpsc::Sender<Option<u32>>, lists: &mpsc::Receiver<Vec<isize>>) {
     // SAFETY: The library and hooks are this thread's, released below; the
-    // procedure has the `HOOKPROC` signature (`crates/muelle-hook`).
+    // procedure has the `HOOKPROC` signature (`crates/orange-hook`).
     unsafe {
         let mut msg = MSG::default();
         // Makes the queue `Worker::post` posts to.
         let _ = PeekMessageW(&mut msg, None, WM_USER, WM_USER, PM_NOREMOVE);
         let Ok(library) = LoadLibraryW(&HSTRING::from(path.as_os_str())) else {
-            muelle_shell::log::line("genio: no se pudo cargar muelle_hook.dll");
+            orange_shell::log::line("genio: no se pudo cargar orange_hook.dll");
             let _ = started.send(None);
             return;
         };
-        let Some(procedure) = GetProcAddress(library, s!("muelle_cbt_proc")) else {
-            muelle_shell::log::line("genio: muelle_hook.dll no tiene el gancho de minimizar");
+        let Some(procedure) = GetProcAddress(library, s!("orange_cbt_proc")) else {
+            orange_shell::log::line("genio: orange_hook.dll no tiene el gancho de minimizar");
             let _ = FreeLibrary(library);
             let _ = started.send(None);
             return;
@@ -210,7 +210,7 @@ fn run(path: &Path, started: &mpsc::Sender<Option<u32>>, lists: &mpsc::Receiver<
             windows: HashMap::new(),
             threads: HashMap::new(),
         };
-        muelle_shell::log::line("genio: gancho de minimizar activo");
+        orange_shell::log::line("genio: gancho de minimizar activo");
         let _ = started.send(Some(GetCurrentThreadId()));
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
             if msg.message == FOLLOW
@@ -270,7 +270,7 @@ impl Hooks {
         if self.threads.contains_key(&thread) {
             return Some(thread);
         }
-        let image = muelle_shell::tracker::process_image(process)?;
+        let image = orange_shell::tracker::process_image(process)?;
         if is_game(&image) {
             return None;
         }
