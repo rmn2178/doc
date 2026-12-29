@@ -99,7 +99,7 @@ mod native {
         let place = DesktopDatePlace::default();
         let started = std::time::Instant::now();
         let mut widget = Widget::new(&gfx, false)?;
-        widget.show(&gfx, &settings, &place, &monitor, monitor.scale)?;
+        widget.show(&gfx, &settings, &place, &monitor, monitor.scale, None)?;
         eprintln!("shown in {:?}, {:?}", started.elapsed(), widget.size);
         assert!(widget.own.as_ref().is_none_or(|(_, face)| face.is_some()));
         for day in ["SATURDAY", "MIÉRCOLES", "DONNERSTAG", "TERÇA-FEIRA"] {
@@ -118,7 +118,7 @@ mod native {
         );
         assert!(widget.sample.is_some());
         let started = std::time::Instant::now();
-        widget.show(&gfx, &settings, &place, &monitor, monitor.scale)?;
+        widget.show(&gfx, &settings, &place, &monitor, monitor.scale, None)?;
         eprintln!("nothing new: {:?}", started.elapsed());
 
         // Dragged by messages, not by the user's mouse.
@@ -143,7 +143,7 @@ mod native {
         assert_eq!((after.left - before.left, after.top - before.top), (80, 50));
         let (place, _) = widget.dropped(settings.align).context("no display")?;
         assert!(place.x > 5_000 && place.y > 2_400, "{place:?}");
-        widget.show(&gfx, &settings, &place, &monitor, monitor.scale)?;
+        widget.show(&gfx, &settings, &place, &monitor, monitor.scale, None)?;
         let again = rect(&widget)?;
         assert!((again.left - after.left).abs() <= 1 && (again.top - after.top).abs() <= 1);
         Ok(())

@@ -214,5 +214,14 @@
     "sha256": "c9db2f8fc150856a0e1c0f802596cdcc5034f6257ac07cb4f83b85815e4e55f6",
     "width": 2000,
     "height": 1125
+  },
+  {
+    "id": 25,
+    "name": "desktop-25.jpg",
+    "source": "desktop-25.jpg",
+    "bytes": 173735,
+    "sha256": "e7657c6b3484a0326f7a290540fa7f14797314d0496174e50a1820f5e4c9ce3b",
+    "width": 1672,
+    "height": 941
   }
 ]

@@ -120,6 +120,30 @@ export function DesktopDateSettings({
       </Card>
       {date.enabled ? (
         <>
+          {date.glassCards ? (
+          <Card title="Glass widgets">
+            <Row label={t.dateSize}>
+              <Slider
+                label={t.dateSize}
+                value={date.size}
+                min={50}
+                max={250}
+                unit="%"
+                onChange={(size) => set({ size })}
+              />
+            </Row>
+            <Row label={t.dateOpacity}>
+              <Slider
+                label={t.dateOpacity}
+                value={date.opacity}
+                min={30}
+                max={100}
+                unit="%"
+                onChange={(opacity) => set({ opacity })}
+              />
+            </Row>
+          </Card>
+          ) : <>
           <Card title={t.dateText}>
             <VisualChoices<DesktopDate["font"]>
               label={t.dateFont}
@@ -297,6 +321,7 @@ export function DesktopDateSettings({
               />
             </Row>
           </Card>
+          </>}
           <Card title={t.islandPosition}>
             <Row label={t.dateAlign} hint={t.dateAlignHint}>
               <Segmented<DesktopDate["align"]>

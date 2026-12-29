@@ -106,3 +106,5 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - name: Exercise retained widgets on the Windows compositor
+        run: cargo test -p orange --bin orange glass_widget_retention -- --ignored --nocapture

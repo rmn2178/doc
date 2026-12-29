@@ -267,6 +267,63 @@ fn draw(
 mod tests {
     use super::*;
     #[test]
+    #[ignore = "Requires the Windows compositor; run explicitly on Windows CI"]
+    fn glass_widget_retention() -> Result<()> {
+        use windows::Win32::System::WinRT::{
+            CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT,
+            DispatcherQueueOptions,
+        };
+        // SAFETY: dispatcher and all graphics objects live on this test thread.
+        let _queue = unsafe {
+            CreateDispatcherQueueController(DispatcherQueueOptions {
+                dwSize: size_of::<DispatcherQueueOptions>() as u32,
+                threadType: DQTYPE_THREAD_CURRENT,
+                apartmentType: DQTAT_COM_STA,
+            })?
+        };
+        let gfx = Gfx::new()?;
+        let root = gfx.compositor.CreateContainerVisual()?;
+        let weather = crate::weather::Model {
+            title: "Partly cloudy".into(),
+            subtitle: "Tbilisi".into(),
+            degrees: "40°".into(),
+            glyph: crate::gfx::WeatherGlyph::PartlyCloudy,
+        };
+        let mut cache = None;
+        for scale in [1., 1.25, 1.5, 2.] {
+            let start = std::time::Instant::now();
+            update(&mut cache, &root, &gfx, scale, Some(&weather), 100)?;
+            let initial = start.elapsed();
+            let group = cache.as_ref().context("missing group")?.visual.clone();
+            assert_eq!(group.Children()?.Count()?, 3);
+            let start = std::time::Instant::now();
+            for _ in 0..100 {
+                update(&mut cache, &root, &gfx, scale, Some(&weather), 95)?;
+            }
+            eprintln!(
+                "scale {scale}, initial {initial:?}, mean unchanged refresh {:?}",
+                start.elapsed() / 100
+            );
+            assert_eq!(
+                cache.as_ref().context("missing retained group")?.visual,
+                group
+            );
+            assert_eq!(root.Children()?.Count()?, 1);
+        }
+        update(&mut cache, &root, &gfx, 1., None, 100)?;
+        assert_eq!(
+            cache
+                .as_ref()
+                .context("missing pair")?
+                .visual
+                .Children()?
+                .Count()?,
+            2
+        );
+        Ok(())
+    }
+
+    #[test]
     fn clock_wraps_forward_at_midnight() {
         assert_eq!(angles(23, 59), [359.5, 354.]);
         assert_eq!(angles(0, 0), [0., 0.]);

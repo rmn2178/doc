@@ -23,6 +23,7 @@ import preview21 from "./assets/wallpapers/desktop-21.jpg";
 import preview22 from "./assets/wallpapers/desktop-22.jpg";
 import preview23 from "./assets/wallpapers/desktop-23.jpg";
 import preview24 from "./assets/wallpapers/desktop-24.jpg";
+import preview25 from "./assets/wallpapers/desktop-25.jpg";
 
 export const WALLPAPERS = [
   { id: 1, preview: preview1, width: 400, height: 225 },
@@ -49,4 +50,5 @@ export const WALLPAPERS = [
   { id: 22, preview: preview22, width: 400, height: 211 },
   { id: 23, preview: preview23, width: 400, height: 222 },
   { id: 24, preview: preview24, width: 400, height: 225 },
+  { id: 25, preview: preview25, width: 400, height: 225 },
 ] as const;
