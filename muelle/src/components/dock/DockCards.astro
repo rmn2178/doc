@@ -1,0 +1,19 @@
+---
+/**
+ * The clock and weather cards at the end of the dock, drawn as the app draws
+ * them (`apps/dock/src/clock.rs`, `weather/card.rs`), in the app's default
+ * order: the clock, then the weather. The clock keeps time; the weather is a
+ * fixed example, so the page never asks a weather service.
+ */
+import ClockFace from "@/components/dock/ClockFace.astro";
+import WeatherFace from "@/components/dock/WeatherFace.astro";
+import { dockWeather } from "@/data/dock";
+---
+
+<li class="dock-card dock-clock">
+  <ClockFace />
+</li>
+
+<li class="dock-card dock-weather" aria-label={`${dockWeather.condition} in ${dockWeather.place}, ${dockWeather.degrees}`}>
+  <WeatherFace id="dock-sun" />
+</li>

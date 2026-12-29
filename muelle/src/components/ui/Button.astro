@@ -1,0 +1,23 @@
+---
+interface Props {
+  href: string;
+  variant?: "primary" | "secondary" | "inverse" | "ghost";
+  size?: "md" | "sm" | "xs";
+  /** Leaves the landing: opens in a new tab, so the page is not thrown away. */
+  external?: boolean;
+  class?: string;
+}
+
+const { href, variant = "primary", size = "md", external = false, class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+  class:list={["m-btn squircle-pill", `m-btn--${variant}`, `m-btn--${size}`, className]}
+>
+  <span class="m-btn-inner">
+    <slot />
+  </span>
+</a>
