@@ -32,21 +32,21 @@ pub(super) const UNBLURRED_PANEL_ALPHA: u8 = 236;
 /// and an opposing bottom internal reflection. Allocated only when a surface
 /// is built; zero screen capture or per-frame shader cost.
 const LENS_COATING_LIGHT: [(f32, Color); 6] = [
-    (0.0, rgba(255, 255, 255, 108)),
+    (0.0, rgba(255, 255, 255, 48)),
     (0.14, rgba(255, 255, 255, 26)),
     (0.42, rgba(255, 255, 255, 0)),
     (0.76, rgba(16, 24, 38, 18)),
     (0.92, rgba(255, 255, 255, 28)),
-    (1.0, rgba(255, 255, 255, 86)),
+    (1.0, rgba(255, 255, 255, 38)),
 ];
 
 const LENS_COATING_DARK: [(f32, Color); 6] = [
-    (0.0, rgba(235, 245, 255, 72)),
+    (0.0, rgba(235, 245, 255, 36)),
     (0.15, rgba(225, 238, 255, 14)),
     (0.44, rgba(225, 238, 255, 0)),
     (0.76, rgba(0, 4, 12, 34)),
     (0.92, rgba(215, 234, 255, 22)),
-    (1.0, rgba(235, 246, 255, 60)),
+    (1.0, rgba(235, 246, 255, 30)),
 ];
 
 /// Inner refractive bevel drawn just inside the outer specular rim for Liquid
@@ -205,9 +205,9 @@ impl Theme {
             (Material::Frosted, false) => pick(rgba(28, 32, 40, 184), rgba(38, 42, 50, 255)),
             (Material::Clear, _) => pick(rgba(0, 0, 0, 38), rgba(30, 32, 38, 255)),
             (Material::LiquidGlass, true) => {
-                pick(rgba(246, 250, 255, 102), rgba(236, 240, 246, 255))
+                pick(rgba(246, 250, 255, 52), rgba(236, 240, 246, 255))
             }
-            (Material::LiquidGlass, false) => pick(rgba(20, 26, 36, 122), rgba(30, 36, 46, 255)),
+            (Material::LiquidGlass, false) => pick(rgba(20, 26, 36, 64), rgba(30, 36, 46, 255)),
         };
         Self {
             tint,

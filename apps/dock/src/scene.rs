@@ -13,6 +13,8 @@ mod glass;
 #[cfg(test)]
 #[path = "scene/material_tests.rs"]
 mod material_tests;
+#[path = "scene/optics.rs"]
+mod optics;
 #[path = "scene/theme.rs"]
 mod theme;
 

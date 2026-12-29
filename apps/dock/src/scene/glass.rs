@@ -94,7 +94,11 @@ impl GlassSurface {
         glass.SetClip(&c.CreateGeometricClipWithGeometry(&outline)?)?;
 
         let mut fills = theme.fills_on(gfx, edge)?;
-        if theme.sheen > 0 {
+        if theme.lens
+            && let Ok(brush) = super::optics::brush(gfx, radius, stroke, theme.light, shimmer, edge)
+        {
+            fills.push(brush);
+        } else if theme.sheen > 0 {
             let sheen = c.CreateLinearGradientBrush()?;
             let (start, end) = reflection_axis(if theme.lens { edge } else { DockEdge::Bottom });
             sheen.SetStartPoint(start)?;

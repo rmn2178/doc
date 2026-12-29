@@ -71,6 +71,7 @@ pub struct Look {
 #[must_use]
 pub fn resolve(choice: Appearance, system_light: bool, host_backdrop: bool) -> Look {
     let (material, light) = match choice {
+        Appearance::Auto if host_backdrop => (Material::LiquidGlass, system_light),
         Appearance::Auto => (Material::Standard, system_light),
         Appearance::Light => (Material::Standard, true),
         Appearance::Dark => (Material::Standard, false),
