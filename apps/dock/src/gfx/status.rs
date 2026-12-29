@@ -554,45 +554,6 @@ impl Gfx {
     }
 }
 
-#[cfg(test)]
-mod battery_color_tests {
-    use super::*;
-
-    #[test]
-    fn battery_color_follows_windows_11_priority_and_thresholds() {
-        for percent in [0, 5, 6, 7, 20, 100] {
-            for saver in [false, true] {
-                assert_eq!(
-                    battery_fill_color(percent, true, saver, Ink::Light),
-                    BATTERY_CHARGING_COLOR
-                );
-            }
-        }
-        for percent in [0, 1, 5, 6] {
-            for saver in [false, true] {
-                assert_eq!(
-                    battery_fill_color(percent, false, saver, Ink::Light),
-                    BATTERY_CRITICAL_COLOR
-                );
-            }
-        }
-        for percent in [7, 15, 20, 30, 80, 100] {
-            assert_eq!(
-                battery_fill_color(percent, false, true, Ink::Light),
-                BATTERY_SAVER_COLOR
-            );
-            assert_eq!(
-                battery_fill_color(percent, false, false, Ink::Light),
-                Ink::Light.color()
-            );
-            assert_eq!(
-                battery_fill_color(percent, false, false, Ink::Dark),
-                Ink::Dark.color()
-            );
-        }
-    }
-}
-
 impl Gfx {
     /// Minute precision matches the desktop window's existing wake schedule.
     pub fn clock_dial(&self, side: u32) -> Result<CompositionSurfaceBrush> {
@@ -630,5 +591,44 @@ impl Gfx {
             }
             Ok(())
         })
+    }
+}
+
+#[cfg(test)]
+mod battery_color_tests {
+    use super::*;
+
+    #[test]
+    fn battery_color_follows_windows_11_priority_and_thresholds() {
+        for percent in [0, 5, 6, 7, 20, 100] {
+            for saver in [false, true] {
+                assert_eq!(
+                    battery_fill_color(percent, true, saver, Ink::Light),
+                    BATTERY_CHARGING_COLOR
+                );
+            }
+        }
+        for percent in [0, 1, 5, 6] {
+            for saver in [false, true] {
+                assert_eq!(
+                    battery_fill_color(percent, false, saver, Ink::Light),
+                    BATTERY_CRITICAL_COLOR
+                );
+            }
+        }
+        for percent in [7, 15, 20, 30, 80, 100] {
+            assert_eq!(
+                battery_fill_color(percent, false, true, Ink::Light),
+                BATTERY_SAVER_COLOR
+            );
+            assert_eq!(
+                battery_fill_color(percent, false, false, Ink::Light),
+                Ink::Light.color()
+            );
+            assert_eq!(
+                battery_fill_color(percent, false, false, Ink::Dark),
+                Ink::Dark.color()
+            );
+        }
     }
 }

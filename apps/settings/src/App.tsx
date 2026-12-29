@@ -156,6 +156,7 @@ const RESET_CONFIRM_MS = 4000;
 
 export function App() {
   const [config, setConfig] = useState<Config | null>(null);
+  const [previousDock, setPreviousDock] = useState<Partial<Config> | null>(null);
   const [autostart, setAutostartState] = useState(false);
   const [windowsPreferences, setWindowsPreferences] =
     useState<WindowsPreferences | null>(null);
@@ -955,6 +956,32 @@ export function App() {
           ) : section === "dock" ? (
             <>
               <Card title={t.groupAppearance}>
+                <Row label="Clean bottom dock" hint="Center your apps at the bottom. Keep pins, zoom, bounce and Genie. Hide extra cards, recent apps and the mascot.">
+                  <button type="button" className="push" onClick={() => {
+                    if (previousDock) {
+                      update(previousDock);
+                      setPreviousDock(null);
+                      return;
+                    }
+                    const preset: Partial<Config> = {
+                      dockPosition: "bottom", dockPositionByDisplay: {},
+                      autoHide: false, smartHide: false, dockDensity: "normal",
+                      iconSize: 54, magnifiedSize: 84, dockEdgeGap: 7,
+                      appearance: "auto", explorerIcon: "finder", iconTiles: false,
+                      magnification: true, bounceOnOpen: true, genie: true,
+                      showStart: true, showTrash: true, showIndicators: true,
+                      showRecents: false, showDownloads: false, separatePinned: false,
+                      showMinimized: false, dockClock: false, dockMusic: false,
+                      dockStatus: false, dockUsage: false, dockSystemMonitor: false,
+                      dockAccessories: false, dockQuote: false, dockShelf: false,
+                      holidayTheme: false, mascot: false, weather: false,
+                      menuBarWeather: config.menuBarWeather || (!!config.weather && config.menuBar),
+                    };
+                    const keys = Object.keys(preset) as (keyof Config)[];
+                    setPreviousDock(Object.fromEntries(keys.map((key) => [key, config[key]])));
+                    update(preset);
+                  }}>{previousDock ? "Undo preset" : "Apply preset"}</button>
+                </Row>
                 <VisualChoices<DockPosition>
                   label={t.dockPosition}
                   value={config.dockPosition}

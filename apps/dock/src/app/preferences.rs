@@ -75,6 +75,19 @@ pub(super) fn load_config() -> Config {
             let config = Config {
                 pinned: pins.clone(),
                 taskbar_pins: Some(pins),
+                // A quiet app strip on first launch only. Saved choices and
+                // the user's Windows pins are never rewritten on upgrade.
+                icon_size: 54,
+                magnified_size: 84,
+                dock_edge_gap: 7,
+                smart_hide: false,
+                explorer_icon: orange_config::ExplorerIcon::Finder,
+                show_recents: false,
+                show_downloads: false,
+                separate_pinned: false,
+                weather: false,
+                mascot: false,
+                menu_bar_island: false,
                 ..Config::default()
             };
             match orange_config::update(&path, |saved| Ok(saved.unwrap_or_else(|| config.clone())))

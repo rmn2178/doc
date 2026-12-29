@@ -15,7 +15,6 @@ mod glass;
 mod material_tests;
 #[path = "scene/optics.rs"]
 mod optics;
-pub(crate) use optics::GlassTiles;
 #[path = "scene/theme.rs"]
 mod theme;
 
@@ -181,6 +180,13 @@ impl Label {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+struct Placement {
+    offset: Vector3,
+    size: Vector2,
+    opacity: f32,
+}
+
 pub struct Scene {
     pub root: ContainerVisual,
     frame: DockFrame,
@@ -204,6 +210,11 @@ pub struct Scene {
     /// over the icons it is dropped on.
     raised: Cell<Option<usize>>,
     slots: Vec<SpriteVisual>,
+    // Last successful writes, owned by this visual tree. A rebuilt scene
+    // starts cold; there is no compositor readback during animation.
+    positions: Vec<Cell<Option<Placement>>>,
+    plate: Cell<Option<Rect>>,
+    last_slide: Cell<Option<f32>>,
     badges: Vec<Option<SpriteVisual>>,
     attention: Vec<Option<AttentionBadge>>,
     /// Each app's own overlay icon, from its taskbar button, and the image
@@ -279,7 +290,7 @@ impl Scene {
             holiday_theme,
             ..
         } = *input;
-        let radius = layout.height * 0.36;
+        let radius = layout.height * if theme.lens { 0.27 } else { 0.36 };
 
         let root = c.CreateContainerVisual()?;
         root.SetRelativeSizeAdjustment(v2(1.0, 1.0))?;
@@ -410,6 +421,9 @@ impl Scene {
             merge_geometry,
             merge_stroke,
             raised: Cell::new(None),
+            positions: vec![Cell::new(None); slots.len()],
+            plate: Cell::new(None),
+            last_slide: Cell::new(None),
             slots,
             badges,
             attention: (0..layout.slots.len()).map(|_| None).collect(),
@@ -590,7 +604,10 @@ impl Scene {
         let fit = |value: f32| if snap { value.round() } else { value };
         let place = |rect: Rect| self.frame.rect(rect);
         let (slide_x, slide_y) = self.frame.outward(slide);
-        self.root.SetOffset(v3(slide_x, slide_y))?;
+        if self.last_slide.get() != Some(slide) {
+            self.root.SetOffset(v3(slide_x, slide_y))?;
+            self.last_slide.set(Some(slide));
+        }
         apply_shimmer(self.shimmer.as_ref(), visible)?;
         self.show_holiday(visible)?;
         self.raise(drag.map(|drag| drag.index))?;
@@ -607,25 +624,28 @@ impl Scene {
             width: fit(state.right - state.left),
             height: self.height,
         });
-        let size = v2(plate.width, plate.height);
-        let offset = v3(plate.x, plate.y);
-        for frame in &self.frames {
-            frame.SetSize(size)?;
-            frame.SetOffset(offset)?;
-        }
         if let Some(holiday) = &self.holiday {
             holiday.apply((plate.x, plate.y), slide)?;
         }
-        self.outline.SetSize(size)?;
-        self.rim_geometry
-            .SetSize(v2(size.X - self.stroke, size.Y - self.stroke))?;
-        if let Some((bevel_geometry, inset)) = &self.bevel {
-            bevel_geometry.SetSize(v2(
-                (size.X - inset * 2.0).max(0.0),
-                (size.Y - inset * 2.0).max(0.0),
-            ))?;
-        }
+        if self.plate.get() != Some(plate) {
+            let size = v2(plate.width, plate.height);
+            let offset = v3(plate.x, plate.y);
+            for frame in &self.frames {
+                frame.SetSize(size)?;
+                frame.SetOffset(offset)?;
+            }
+            self.outline.SetSize(size)?;
+            self.rim_geometry
+                .SetSize(v2(size.X - self.stroke, size.Y - self.stroke))?;
+            if let Some((bevel_geometry, inset)) = &self.bevel {
+                bevel_geometry.SetSize(v2(
+                    (size.X - inset * 2.0).max(0.0),
+                    (size.Y - inset * 2.0).max(0.0),
+                ))?;
+            }
 
+            self.plate.set(Some(plate));
+        }
         for (index, rect) in state.rects.iter().enumerate() {
             let Rect {
                 x,
@@ -658,14 +678,29 @@ impl Scene {
             });
 
             if let Some(visual) = self.slots.get(index) {
-                visual.SetOffset(v3(fit(x), fit(y)))?;
-                visual.SetSize(v2(fit(width), fit(height)))?;
                 let opacity = match dragged {
                     Some(drag) if drag.removing => 0.55,
                     Some(drag) if drag.ghost => 0.35,
                     _ => 1.0,
                 };
-                visual.SetOpacity(opacity)?;
+                let next = Placement {
+                    offset: v3(fit(x), fit(y)),
+                    size: v2(fit(width), fit(height)),
+                    opacity,
+                };
+                let previous = self.positions[index].get();
+                if previous != Some(next) {
+                    if previous.is_none_or(|old| old.offset != next.offset) {
+                        visual.SetOffset(next.offset)?;
+                    }
+                    if previous.is_none_or(|old| old.size != next.size) {
+                        visual.SetSize(next.size)?;
+                    }
+                    if previous.is_none_or(|old| old.opacity != next.opacity) {
+                        visual.SetOpacity(opacity)?;
+                    }
+                    self.positions[index].set(Some(next));
+                }
             }
             if let Some(Some(badge)) = self.badges.get(index) {
                 let side = width * BADGE_SIZE;

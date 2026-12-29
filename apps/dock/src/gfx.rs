@@ -145,6 +145,16 @@ pub struct LabelBrush {
     pub height: f32,
 }
 
+// Device-scoped: do not share GPU surfaces across graphics recovery.
+// Only the immutable tile is shared. Each visual owns its nine-grid brush.
+#[derive(Clone, Default)]
+pub(crate) struct GlassTiles(pub(crate) std::rc::Rc<std::cell::RefCell<Vec<GlassTile>>>);
+pub(crate) struct GlassTile {
+    pub(crate) key: (u32, u32, bool, bool, bool),
+    pub(crate) source: CompositionSurfaceBrush,
+    pub(crate) inset: f32,
+}
+
 #[derive(Clone)]
 pub struct Gfx {
     pub compositor: Compositor,
@@ -153,7 +163,7 @@ pub struct Gfx {
     // Surfaces depend on this device, so it must outlive them.
     _d2d: ID2D1Device,
     dwrite: IDWriteFactory,
-    pub(crate) glass_tiles: crate::scene::GlassTiles,
+    pub(crate) glass_tiles: GlassTiles,
     on_error: Option<fn(&anyhow::Error)>,
 }
 

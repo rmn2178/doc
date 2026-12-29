@@ -91,7 +91,7 @@ export function DesktopDateSettings({
         texts={t}
         wallpaper={wallpaper}
         fonts={fonts}
-        weather={config.weather ?? true}
+        weather={(config.weather ?? true) || !!(config.menuBar && config.menuBarWeather)}
         onMove={move}
       />
       <Card>

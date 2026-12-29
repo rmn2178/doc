@@ -69,16 +69,6 @@ fn tile(radius: f32, scale: f32, light: bool, dock: bool, vertical: bool) -> Ico
     }
 }
 
-// Device-scoped: do not share GPU surfaces across graphics recovery.
-// Only the immutable tile is shared. Each visual owns its nine-grid brush.
-#[derive(Clone, Default)]
-pub(crate) struct GlassTiles(Rc<std::cell::RefCell<Vec<Tile>>>);
-struct Tile {
-    key: (u32, u32, bool, bool, bool),
-    source: CompositionSurfaceBrush,
-    inset: f32,
-}
-
 pub(super) fn brush(
     gfx: &Gfx,
     radius: f32,
@@ -113,7 +103,7 @@ pub(super) fn brush(
         if cache.len() >= 8 {
             cache.remove(0);
         }
-        cache.push(Tile {
+        cache.push(crate::gfx::GlassTile {
             key,
             source: source.clone(),
             inset,

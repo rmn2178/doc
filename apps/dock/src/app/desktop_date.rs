@@ -94,7 +94,7 @@ impl App {
         {
             self.desktop_date = None;
         }
-        let forecast = (settings.glass_cards && self.config.weather).then(|| {
+        let forecast = (settings.glass_cards && self.config.shows_weather()).then(|| {
             self.weather_now(
                 crate::strings::language(),
                 self.config.weather_temperature_unit,
