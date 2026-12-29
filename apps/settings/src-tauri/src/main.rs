@@ -262,8 +262,7 @@ fn open_release_notes(url: String) -> Result<(), String> {
 #[tauri::command]
 async fn open_repository() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
-        launcher::open("https://github.com/rmn2178/doc")
-            .map_err(|error| error.to_string())
+        launcher::open("https://github.com/rmn2178/doc").map_err(|error| error.to_string())
     })
     .await
     .map_err(|error| error.to_string())?
