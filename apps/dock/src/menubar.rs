@@ -16,6 +16,7 @@
 //! Widgets appear only if the user has them on the Windows taskbar. Network
 //! and volume changes arrive through separate notifications; nothing polls.
 
+mod center;
 mod clock;
 pub(crate) mod controls;
 mod events;
@@ -550,6 +551,7 @@ impl Look {
         match self.panel {
             Some(Island::Music) if self.library_open => self.player_height() + LIBRARY_HEIGHT,
             Some(Island::Music) => self.player_height(),
+            Some(Island::Center) => center::HEIGHT,
             Some(Island::Volume) => volume_mixer::VERTICAL_PANEL_HEIGHT,
             Some(Island::Notice) => NOTICE_HEIGHT,
             Some(Island::Usage) => self.usage_content_height(),
@@ -574,6 +576,7 @@ impl Look {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Island {
+    Center,
     Music,
     Usage,
     /// The volume slider under the speaker icon (issue #55): not opened
@@ -588,7 +591,7 @@ pub(crate) enum Island {
 impl Island {
     /// Whether it hangs under an icon of the bar rather than the island.
     fn hangs_from_icon(self) -> bool {
-        self == Island::Volume
+        matches!(self, Island::Volume | Island::Center)
     }
 }
 
@@ -654,6 +657,8 @@ pub(crate) struct VolumeTrack {
 
 #[derive(Clone, Copy)]
 pub(crate) enum IslandAction {
+    Settings(&'static str),
+    QuickFlyout,
     Toggle(Island),
     Media(MediaControl),
     Player(u64),

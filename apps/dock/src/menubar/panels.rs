@@ -357,6 +357,23 @@ impl MenuBar {
         geometry: IslandGeometry,
         capsule_height: f32,
     ) -> Result<()> {
+        self.draw_bar_volume(gfx, layers, geometry, Some(capsule_height))
+    }
+    pub(super) fn draw_sound_row(
+        &mut self,
+        gfx: &Gfx,
+        layers: &VisualCollection,
+        geometry: IslandGeometry,
+    ) -> Result<()> {
+        self.draw_bar_volume(gfx, layers, geometry, None)
+    }
+    fn draw_bar_volume(
+        &mut self,
+        gfx: &Gfx,
+        layers: &VisualCollection,
+        geometry: IslandGeometry,
+        capsule_height: Option<f32>,
+    ) -> Result<()> {
         let empty_library = media::LibrarySnapshot::default();
         let empty_search = orange_search::textfield::TextField::default();
         let mut canvas = PlayerCanvas {
@@ -376,10 +393,21 @@ impl MenuBar {
             library_search: &empty_search,
             library_search_focused: false,
             library_selected: None,
-            player_height: capsule_height,
+            player_height: capsule_height.unwrap_or(62.),
             chevron_down: false,
         };
-        canvas.draw_volume_capsule(gfx, layers, geometry)
+        if capsule_height.is_some() {
+            canvas.draw_volume_capsule(gfx, layers, geometry)
+        } else {
+            canvas.draw_card_volume(
+                gfx,
+                layers,
+                geometry,
+                geometry.px(16.),
+                geometry.width - geometry.px(32.),
+                geometry.px(43.),
+            )
+        }
     }
 }
 

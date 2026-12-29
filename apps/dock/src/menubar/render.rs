@@ -496,8 +496,31 @@ impl MenuBar {
                 place(&layers, label, right, 0.0)?;
                 right -= (6.0 * size).round();
             }
-            let left = right - item.width;
-            place(&layers, item, left, 0.0)?;
+            let capsule = *action == Action::QuickSettings
+                && look.material == appearance::Material::LiquidGlass
+                && look.glass.is_translucent();
+            let pad = if capsule { px(11.) } else { 0. };
+            let left = right - item.width - 2. * pad;
+            if capsule {
+                let h = px(23.);
+                let alpha = if look.panel == Some(Island::Center) {
+                    96
+                } else {
+                    42
+                };
+                add_rounded_box(
+                    c,
+                    &layers,
+                    left,
+                    (height - h) / 2.,
+                    right - left,
+                    h,
+                    h / 2.,
+                    rgba(255, 255, 255, alpha),
+                    Some(rgba(255, 255, 255, 108)),
+                )?;
+            }
+            place(&layers, item, left + pad, 0.0)?;
             if *action == Action::Sound {
                 speaker = Some((left, left + item.width));
             }
@@ -613,11 +636,39 @@ impl MenuBar {
             .unwrap_or_default();
         // The icon the open panel hangs from, if it is one of the icons'.
         let icon_zone = match look.panel {
+            Some(Island::Center) => self
+                .zones
+                .iter()
+                .find(|(_, _, a)| *a == Action::QuickSettings)
+                .map(|(l, r, _)| (*l, *r)),
             Some(Island::Volume) => speaker.filter(|_| look.status.volume.is_some()),
             _ => None,
         };
         self.icon_row_span = Span::default();
-        if let Some((left, right)) = icon_zone {
+        if let Some((left, right)) = icon_zone
+            && look.panel == Some(Island::Center)
+        {
+            let end = width - px(12.);
+            let span = Span {
+                left: end - px(super::center::WIDTH),
+                right: end,
+            };
+            let group = c.CreateContainerVisual()?;
+            self.draw_center(gfx, &group.Children()?, look, span, height + px(PANEL_GAP))?;
+            layers.InsertAtTop(&group)?;
+            if system::animations_enabled()
+                && self.look.as_ref().and_then(|l| l.panel) != look.panel
+            {
+                let _ =
+                    animate_volume_enter(gfx, &group, (left + right) / 2., height, px(6.), false);
+            }
+            self.panel_visual = Some(group);
+            self.panel_span = span;
+            self.icon_row_span = Span {
+                left: span.left.min(left),
+                right: span.right.max(right),
+            };
+        } else if let Some((left, right)) = icon_zone {
             let center = (left + right) / 2.0;
             let layout = volume_mixer::vertical_volume_layout(
                 center,
@@ -1120,7 +1171,7 @@ impl MenuBar {
                         }
                     }
                 }
-                Island::Volume | Island::Notice | Island::Shelf => {}
+                Island::Center | Island::Volume | Island::Notice | Island::Shelf => {}
                 Island::Usage => {
                     let anchors = match style {
                         _ if groups.is_some() => draw_groups(
@@ -1155,7 +1206,9 @@ impl MenuBar {
             let (left, right) = match kind {
                 Island::Music => (span.left, divider.unwrap_or(span.right)),
                 Island::Usage => (divider.unwrap_or(span.left), span.right),
-                Island::Volume | Island::Notice | Island::Shelf => (span.left, span.right),
+                Island::Center | Island::Volume | Island::Notice | Island::Shelf => {
+                    (span.left, span.right)
+                }
             };
             self.island_hits.push(IslandHit {
                 bounds: (left, 0.0, right, bar_height),
@@ -1168,9 +1221,11 @@ impl MenuBar {
             let desired = px(match kind {
                 Island::Music if card => PLAYER_CARD_WIDTH,
                 Island::Music => 360.0,
-                Island::Usage | Island::Volume | Island::Notice | Island::Shelf => {
-                    ISLAND_EXPANDED_WIDTH
-                }
+                Island::Usage
+                | Island::Center
+                | Island::Volume
+                | Island::Notice
+                | Island::Shelf => ISLAND_EXPANDED_WIDTH,
             });
             if merged {
                 let height = px(look.panel_height());
@@ -1298,7 +1353,7 @@ impl MenuBar {
                     Island::Usage => {
                         self.draw_usage_panel(gfx, &content, geometry, height, look, &providers)?
                     }
-                    Island::Volume | Island::Notice | Island::Shelf => {}
+                    Island::Center | Island::Volume | Island::Notice | Island::Shelf => {}
                 }
                 layers.InsertAtTop(&panel_group)?;
                 self.animate_merged(gfx, look, &group, &clip, closed)?;
@@ -1398,7 +1453,7 @@ impl MenuBar {
                 Island::Usage => {
                     self.draw_usage_panel(gfx, &content, geometry, height, look, &providers)?
                 }
-                Island::Volume | Island::Notice | Island::Shelf => {}
+                Island::Center | Island::Volume | Island::Notice | Island::Shelf => {}
             }
             layers.InsertAtTop(&panel_group)?;
             let prev_panel = self.look.as_ref().and_then(|prev| prev.panel);

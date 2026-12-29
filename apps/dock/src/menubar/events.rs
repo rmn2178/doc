@@ -308,6 +308,20 @@ impl MenuBar {
             .map(|hit| hit.action)
         {
             match action {
+                IslandAction::Settings(_) | IslandAction::QuickFlyout => {
+                    let origin = launcher::Origin {
+                        hwnd: self.hwnd.0 as isize,
+                        x: self.bounds.left + x as i32,
+                        y: self.bounds.bottom,
+                    };
+                    self.dismiss_island(gfx)?;
+                    if let IslandAction::Settings(page) = action {
+                        let _ = launcher::open_from(page, origin);
+                    } else {
+                        launcher::open_quick_settings_from(origin);
+                    }
+                    return Ok(());
+                }
                 IslandAction::Notice(button) => {
                     self.press_notice(button);
                     return Ok(());
@@ -516,7 +530,20 @@ impl MenuBar {
             Some(Action::AccessoryIndicator) => {}
             // The dock opens it: it knows the apps that are running.
             Some(Action::SystemMenu) => {}
-            Some(Action::QuickSettings) => launcher::open_quick_settings_from(origin),
+            Some(Action::QuickSettings) => {
+                if !self.look.as_ref().is_some_and(|look| {
+                    (look.screen.bottom - look.screen.top) as f32
+                        >= (super::center::HEIGHT + 64.) * look.scale
+                        && (look.screen.right - look.screen.left) as f32
+                            >= (super::center::WIDTH + 24.) * look.scale
+                        && look.material == crate::appearance::Material::LiquidGlass
+                        && look.glass.is_translucent()
+                }) {
+                    launcher::open_quick_settings_from(origin);
+                } else if icon_panel_was_open != Some(Island::Center) {
+                    self.open_icon_panel(gfx, Island::Center)?;
+                }
+            }
             Some(Action::Notifications) => launcher::open_notifications_from(origin),
             Some(Action::Clock) => match &self.clock_target {
                 // A target that no longer opens (an uninstalled app) falls
@@ -1097,7 +1124,11 @@ impl MenuBar {
             .look
             .as_ref()
             .is_some_and(|old| old.screen != look.screen || old.scale != look.scale);
-        if !matches!(look.panel, Some(Island::Music | Island::Volume)) || moved {
+        if !matches!(
+            look.panel,
+            Some(Island::Music | Island::Volume | Island::Center)
+        ) || moved
+        {
             self.release_volume(None)?;
             self.release_library_scroll(gfx, None)?;
             self.release_library_search(gfx, None)?;
